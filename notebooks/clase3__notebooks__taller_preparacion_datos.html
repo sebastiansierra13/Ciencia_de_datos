@@ -1,0 +1,257 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>taller preparacion datos · Ciencia de Datos</title>
+<link rel="stylesheet" href="../assets/style.css"><body class="notebook-page">
+<main class="notebook"><a class="back-link" href="../index.html#recursos">← Volver al explorador</a>
+<p class="eyebrow">CUADERNO DE TRABAJO</p><h1>taller preparacion datos</h1>
+<p>Vista de lectura del código, las explicaciones y las figuras guardadas. Para ejecutar las celdas, descarga el notebook original o ábrelo en Colab. Las salidas tabulares y de texto se consultan en el original.</p>
+<div class="preview-actions"><a class="button dark" download href="../clase3/notebooks/taller_preparacion_datos.ipynb">Descargar notebook ↓</a>
+<a class="button outline" target="_blank" rel="noopener" href="https://github.com/sebastiansierra13/Ciencia_de_datos/blob/main/clase3/notebooks/taller_preparacion_datos.ipynb">Ver en GitHub ↗</a>
+<a class="button outline" target="_blank" rel="noopener" href="https://colab.research.google.com/github/sebastiansierra13/Ciencia_de_datos/blob/main/clase3/notebooks/taller_preparacion_datos.ipynb">Abrir en Colab ↗</a></div>
+<p>Para ejecutar en Colab, carga también los datos y módulos indicados en la documentación del proyecto.</p>
+<h1>Taller II: Preparación de Datos para Modelos de Predicción del Consumo Energético</h1>
+<p><strong>Especialización en Inteligencia Artificial</strong><br />
+<strong>Universidad Pedagógica y Tecnológica de Colombia (UPTC)</strong><br />
+<strong>Módulo:</strong> Ciencia de Datos e Inteligencia Artificial  </p>
+<hr />
+<h3>1. Propósito</h3>
+<p>Diseñar y ejecutar un proceso integral de preparación de datos que permita transformar registros de consumo energético en un conjunto de datos limpio, consistente y estructurado, apto para la implementación de modelos de aprendizaje automático orientados a la predicción del consumo energético y al apoyo de estrategias de optimización y sostenibilidad institucional.</p>
+<h3>2. Contexto Institucional</h3>
+<p>La Universidad Pedagógica y Tecnológica de Colombia (UPTC) cuenta con 4 sedes en Boyacá:
+- <strong>Tunja:</strong> 18.000 estudiantes
+- <strong>Duitama:</strong> 5.500 estudiantes
+- <strong>Sogamoso:</strong> 6.000 estudiantes
+- <strong>Chiquinquirá:</strong> 2.000 estudiantes</p>
+<p>El funcionamiento de estas sedes involucra sectores de: <em>Comedores, Salones, Laboratorios, Auditorios y Oficinas</em>.</p>
+<h2>Configuración e Importación de Librerías</h2>
+<details><summary>Ver código de la celda</summary><pre><code>import os
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Estilos visuales
+sns.set_theme(style=&quot;whitegrid&quot;, palette=&quot;muted&quot;)
+plt.rcParams[&quot;figure.figsize&quot;] = (12, 6)
+pd.set_option(&quot;display.max_columns&quot;, None)
+print(&quot;Librerías importadas correctamente.&quot;)</code></pre></details>
+<hr />
+<h2>Fase I. Carga y Exploración Inicial de Datos</h2>
+<h3>1. Cargar los datos desde el archivo CSV (<code>consumos_uptc.csv</code>)</h3>
+<details><summary>Ver código de la celda</summary><pre><code>csv_path = &quot;consumos_uptc.csv&quot; if os.path.exists(&quot;consumos_uptc.csv&quot;) else &quot;../consumos_uptc.csv&quot;
+df = pd.read_csv(csv_path)
+print(f&quot;Dataset cargado correctamente desde: {csv_path}&quot;)
+df.head()</code></pre></details>
+<h3>2. Identificar dimensiones del conjunto de datos</h3>
+<details><summary>Ver código de la celda</summary><pre><code>filas, columnas = df.shape
+print(&quot;Dimensiones del dataset:&quot;)
+print(f&quot;- Filas (registros):    {filas:,}&quot;)
+print(f&quot;- Columnas (variables): {columnas}&quot;)</code></pre></details>
+<h3>3. Analizar variables y tipos de datos</h3>
+<details><summary>Ver código de la celda</summary><pre><code>df.info()</code></pre></details>
+<h3>4. Explorar valores únicos por sede</h3>
+<details><summary>Ver código de la celda</summary><pre><code>conteo_sedes = df[&quot;sede&quot;].value_counts()
+print(&quot;Distribución de registros por sede:&quot;)
+display(conteo_sedes)
+
+plt.figure(figsize=(8, 4))
+sns.barplot(x=conteo_sedes.index, y=conteo_sedes.values, hue=conteo_sedes.index, legend=False)
+plt.title(&quot;Cantidad de Registros por Sede - UPTC&quot;, fontsize=13, fontweight=&quot;bold&quot;)
+plt.ylabel(&quot;Número de Registros&quot;)
+plt.xlabel(&quot;Sede&quot;)
+plt.show()</code></pre></details>
+<h3>5. Obtener estadísticas descriptivas</h3>
+<details><summary>Ver código de la celda</summary><pre><code>df.describe().T</code></pre></details>
+<h3>6. Detectar posibles inconsistencias</h3>
+<p>Revisamos variables categóricas como <code>periodo_academico</code> para detectar inconsistencias de formato, tipeo y mayúsculas/minúsculas.</p>
+<details><summary>Ver código de la celda</summary><pre><code>print(&quot;Valores únicos en &#x27;periodo_academico&#x27;:&quot;)
+print(df[&quot;periodo_academico&quot;].value_counts(dropna=False))
+print(&quot;
+Diagnóstico: Se observan variantes inconsistentes como &#x27;semestre1&#x27;, &#x27;Semestre_1&#x27;, &#x27;SEMESTRE_1&#x27;, &#x27;semestre_1&#x27;.&quot;)</code></pre></details>
+<hr />
+<h2>Fase II. Limpieza y Preparación Inicial</h2>
+<h3>7. Identificar valores nulos</h3>
+<details><summary>Ver código de la celda</summary><pre><code>nulos = df.isnull().sum()
+pct_nulos = (nulos / len(df)) * 100
+tabla_nulos = pd.DataFrame({&quot;Valores Nulos&quot;: nulos, &quot;Porcentaje (%)&quot;: pct_nulos})
+display(tabla_nulos[tabla_nulos[&quot;Valores Nulos&quot;] &gt; 0].sort_values(by=&quot;Valores Nulos&quot;, ascending=False))</code></pre></details>
+<h3>8. Filtrar registros correspondientes a la sede DUITAMA</h3>
+<details><summary>Ver código de la celda</summary><pre><code>df_duitama = df[df[&quot;sede&quot;].str.strip().str.upper() == &quot;DUITAMA&quot;].copy()
+df_duitama.reset_index(drop=True, inplace=True)
+print(&quot;Primeros registros filtrados para Duitama:&quot;)
+df_duitama.head()</code></pre></details>
+<h3>9. Comparar cantidad de registros antes y después del filtrado</h3>
+<details><summary>Ver código de la celda</summary><pre><code>reg_antes = len(df)
+reg_despues = len(df_duitama)
+print(f&quot;Registros antes del filtrado (General): {reg_antes:,}&quot;)
+print(f&quot;Registros después del filtrado (Duitama): {reg_despues:,}&quot;)
+print(f&quot;Porcentaje retenido: {(reg_despues / reg_antes) * 100:.2f}%&quot;)</code></pre></details>
+<h3>10. Detectar valores negativos en variables de consumo y ambientales:</h3>
+<ul>
+<li>Energía comedor</li>
+<li>Energía salones</li>
+<li>Energía laboratorios</li>
+<li>Energía auditorios</li>
+<li>Energía oficinas</li>
+<li>Agua (litros)</li>
+<li>CO2 (kg)</li>
+<li>Energía total (variable objetivo)</li>
+</ul>
+<details><summary>Ver código de la celda</summary><pre><code>vars_a_verificar = [
+    &quot;energia_comedor_kwh&quot;,
+    &quot;energia_salones_kwh&quot;,
+    &quot;energia_laboratorios_kwh&quot;,
+    &quot;energia_auditorios_kwh&quot;,
+    &quot;energia_oficinas_kwh&quot;,
+    &quot;agua_litros&quot;,
+    &quot;co2_kg&quot;,
+    &quot;energia_total_kwh&quot;
+]
+
+conteo_negativos = {}
+for col in vars_a_verificar:
+    conteo_negativos[col] = (df_duitama[col] &lt; 0).sum()
+
+df_neg = pd.DataFrame(list(conteo_negativos.items()), columns=[&quot;Variable&quot;, &quot;Valores Negativos&quot;])
+display(df_neg)</code></pre></details>
+<h3>11. Eliminar registros inválidos</h3>
+<p>Se eliminan los registros con valores negativos en las variables físicas ya que representan inconsistencias o fallas en sensores.</p>
+<details><summary>Ver código de la celda</summary><pre><code>mascara_validos = pd.Series(True, index=df_duitama.index)
+for col in vars_a_verificar:
+    mascara_validos &amp;= ~(df_duitama[col] &lt; 0)
+
+invalidos = (~mascara_validos).sum()
+df_duitama = df_duitama[mascara_validos].copy().reset_index(drop=True)
+print(f&quot;Registros inválidos removidos: {invalidos}&quot;)
+print(f&quot;Total registros válidos en Duitama: {len(df_duitama):,}&quot;)</code></pre></details>
+<h3>12. Verificar registros duplicados</h3>
+<details><summary>Ver código de la celda</summary><pre><code>cols_sin_id = [c for c in df_duitama.columns if c != &quot;reading_id&quot;]
+num_duplicados = df_duitama.duplicated(subset=cols_sin_id).sum()
+print(f&quot;Cantidad de filas duplicadas (excluyendo reading_id): {num_duplicados}&quot;)</code></pre></details>
+<h3>13. Eliminar duplicados</h3>
+<details><summary>Ver código de la celda</summary><pre><code>if num_duplicados &gt; 0:
+    df_duitama = df_duitama.drop_duplicates(subset=cols_sin_id).reset_index(drop=True)
+    print(f&quot;Duplicados eliminados. Registros actuales: {len(df_duitama):,}&quot;)
+else:
+    print(&quot;No existen registros duplicados en el dataset de Duitama.&quot;)</code></pre></details>
+<hr />
+<h2>Fase III. Análisis Exploratorio de Datos (EDA)</h2>
+<h3>14. Estadísticas descriptivas de las variables energéticas (Sede Duitama)</h3>
+<details><summary>Ver código de la celda</summary><pre><code>vars_energeticas = [
+    &quot;energia_comedor_kwh&quot;,
+    &quot;energia_salones_kwh&quot;,
+    &quot;energia_laboratorios_kwh&quot;,
+    &quot;energia_auditorios_kwh&quot;,
+    &quot;energia_oficinas_kwh&quot;
+]
+display(df_duitama[vars_energeticas].describe().T)</code></pre></details>
+<h3>15. Visualizar histogramas para cada tipo de variable energética</h3>
+<details><summary>Ver código de la celda</summary><pre><code>fig, axes = plt.subplots(3, 2, figsize=(14, 11))
+axes = axes.flatten()
+
+for i, col in enumerate(vars_energeticas):
+    sns.histplot(df_duitama[col].dropna(), kde=True, ax=axes[i], color=&quot;#1f77b4&quot;, bins=40)
+    axes[i].set_title(f&quot;Distribución de {col}&quot;, fontsize=11, fontweight=&quot;bold&quot;)
+    axes[i].set_xlabel(&quot;Consumo (kWh)&quot;)
+    axes[i].set_ylabel(&quot;Frecuencia&quot;)
+
+# Gráfico para energía total de la sede
+sns.histplot(df_duitama[&quot;energia_total_kwh&quot;].dropna(), kde=True, ax=axes[5], color=&quot;#ff7f0e&quot;, bins=40)
+axes[5].set_title(&quot;Distribución de energia_total_kwh (Consumo Total)&quot;, fontsize=11, fontweight=&quot;bold&quot;)
+axes[5].set_xlabel(&quot;Consumo Total (kWh)&quot;)
+axes[5].set_ylabel(&quot;Frecuencia&quot;)
+
+plt.tight_layout()
+plt.show()</code></pre></details>
+<h3>16. Imputar valores nulos</h3>
+<p>Estrategia:
+- <strong>Variables numéricas:</strong> Mediana (adecuada ante asimetrías y sesgos).
+- <strong>Variables categóricas:</strong> Moda.</p>
+<details><summary>Ver código de la celda</summary><pre><code>cols_num = df_duitama.select_dtypes(include=[np.number]).columns
+cols_cat = df_duitama.select_dtypes(exclude=[np.number]).columns
+
+# Imputar numéricas con la mediana
+for col in cols_num:
+    if df_duitama[col].isnull().sum() &gt; 0:
+        med = df_duitama[col].median()
+        df_duitama[col] = df_duitama[col].fillna(med)
+        print(f&quot;Columna numérica &#x27;{col}&#x27; imputada con mediana: {med:.4f}&quot;)
+
+# Imputar categóricas con la moda
+for col in cols_cat:
+    if df_duitama[col].isnull().sum() &gt; 0:
+        mod = df_duitama[col].mode()[0]
+        df_duitama[col] = df_duitama[col].fillna(mod)
+        print(f&quot;Columna categórica &#x27;{col}&#x27; imputada con moda: {mod}&quot;)
+
+print(f&quot;Total de nulos tras imputación: {df_duitama.isnull().sum().sum()}&quot;)</code></pre></details>
+<h3>17. Construir e interpretar la matriz de correlación</h3>
+<details><summary>Ver código de la celda</summary><pre><code>cols_analisis = [
+    &quot;energia_total_kwh&quot;,
+    &quot;energia_comedor_kwh&quot;,
+    &quot;energia_salones_kwh&quot;,
+    &quot;energia_laboratorios_kwh&quot;,
+    &quot;energia_auditorios_kwh&quot;,
+    &quot;energia_oficinas_kwh&quot;,
+    &quot;potencia_total_kw&quot;,
+    &quot;agua_litros&quot;,
+    &quot;temperatura_exterior_c&quot;,
+    &quot;ocupacion_pct&quot;,
+    &quot;co2_kg&quot;
+]
+
+matriz_correlacion = df_duitama[cols_analisis].corr()
+
+plt.figure(figsize=(11, 9))
+sns.heatmap(matriz_correlacion, annot=True, fmt=&quot;.2f&quot;, cmap=&quot;coolwarm&quot;, cbar=True, square=True)
+plt.title(&quot;Matriz de Correlación de Pearson - Sede Duitama&quot;, fontsize=13, fontweight=&quot;bold&quot;)
+plt.tight_layout()
+plt.show()</code></pre></details>
+<hr />
+<h2>Fase IV. Preparación para Modelado</h2>
+<h3>18. Seleccionar las variables objetivo</h3>
+<p>Para predicción institucional general de consumo eléctrico seleccionamos:
+- <strong>Variable Objetivo:</strong> <code>energia_total_kwh</code></p>
+<details><summary>Ver código de la celda</summary><pre><code>target_col = &quot;energia_total_kwh&quot;
+y = df_duitama[target_col]
+print(f&quot;Variable objetivo definida: {target_col}&quot;)
+print(y.describe())</code></pre></details>
+<h3>19. Definir variables predictoras (features)</h3>
+<details><summary>Ver código de la celda</summary><pre><code>features = [
+    &quot;energia_comedor_kwh&quot;,
+    &quot;energia_salones_kwh&quot;,
+    &quot;energia_laboratorios_kwh&quot;,
+    &quot;energia_auditorios_kwh&quot;,
+    &quot;energia_oficinas_kwh&quot;,
+    &quot;potencia_total_kw&quot;,
+    &quot;agua_litros&quot;,
+    &quot;temperatura_exterior_c&quot;,
+    &quot;ocupacion_pct&quot;,
+    &quot;hora&quot;,
+    &quot;dia_semana&quot;,
+    &quot;mes&quot;,
+    &quot;trimestre&quot;,
+    &quot;es_fin_semana&quot;,
+    &quot;es_festivo&quot;,
+    &quot;es_semana_parciales&quot;,
+    &quot;es_semana_finales&quot;
+]
+X = df_duitama[features]
+print(f&quot;Total de características predictoras: {len(features)}&quot;)
+X.head()</code></pre></details>
+<h3>20. Excluir variables no relevantes</h3>
+<p>Se excluyen identificadores únicos, variables constantes post-filtrado y metadatos no informativos.</p>
+<details><summary>Ver código de la celda</summary><pre><code>excluidas = [&quot;reading_id&quot;, &quot;timestamp&quot;, &quot;sede&quot;, &quot;sede_id&quot;, &quot;dia_nombre&quot;, &quot;año&quot;, &quot;periodo_academico&quot;, &quot;co2_kg&quot;]
+print(&quot;Variables excluidas del modelado predictivo directo:&quot;)
+for col in excluidas:
+    print(f&quot;- {col}&quot;)</code></pre></details>
+<h3>21. Construir el conjunto final para entrenamiento y exportar</h3>
+<details><summary>Ver código de la celda</summary><pre><code>os.makedirs(&quot;data&quot;, exist_ok=True)
+dataset_final = pd.concat([X, y], axis=1)
+output_file = &quot;data/consumos_duitama_preparado.csv&quot;
+dataset_final.to_csv(output_file, index=False)
+
+print(&quot;=== Conjunto final de entrenamiento construido con éxito ===&quot;)
+print(f&quot;- Dimensiones: {dataset_final.shape[0]:,} filas x {dataset_final.shape[1]} columnas&quot;)
+print(f&quot;- Guardado en: {output_file}&quot;)
+dataset_final.head()</code></pre></details></main></body></html>

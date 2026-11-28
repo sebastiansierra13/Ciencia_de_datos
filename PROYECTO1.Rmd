@@ -1,0 +1,274 @@
+---
+title: "LIMPIEZA DE DATOS"
+author: "SANDRA PINEDA"
+date: "2026-11-14"
+output: html_document
+---
+
+# LIMPIEZA DATOS 
+
+```{r}
+list.files("../Datos") #Visualizo archivos de la carpeta
+```
+En esta línea cargamos la matriz de datos
+
+
+```{r}
+data <- read.csv("C:\\Users\\sebas\\OneDrive\\Escritorio\\Ciencia de Datos\\dataset_clase_1.csv")
+```
+Visualizamos los datos
+
+```{r, results='hide'}
+data
+```
+
+## Exploración de los datos
+
+
+```{r}
+head(data)
+```
+
+```{r}
+tail(data)
+```
+
+```{r}
+dim(data)
+```
+
+```{r}
+colnames(data)
+```
+
+```{r}
+str(data)
+```
+```{r}
+freq_profesion <- table(data$Profesion)
+
+freq_profesion
+```
+### ANALISIS DE PROFESIONES
+
+```{r}
+tabla_profesion <- data.frame(sort(table(data$Profesion),
+                                      decreasing = TRUE))
+
+colnames(tabla_profesion) <- c("Profesion", "Frecuencia")
+
+tabla_profesion
+```
+
+**De un total de 28 participantes analizados ($n = 28$), se evidencia una distribución heterogénea distribuida en diez categorías ocupacionales. La profesión predominante en la muestra corresponde a Ingeniero, con una frecuencia absoluta de 8 personas, lo que representa el 28.6% del total. En segundo lugar se ubican los Docentes y Estudiantes, registrando 3 participantes cada uno (10.7% respectivamente). Por último, el 50.0% restante se reparte de manera equitativa entre siete profesiones (Abogada, Administrador, Comerciante, Contador, Diseñadora, Empresario y Psicóloga), contando cada una con 2 representantes (7.1% por categoría).**
+
+
+
+
+```{r}
+tabla_Genero <- data.frame(sort(table(data$Genero),
+                                      decreasing = TRUE))
+
+colnames(tabla_Genero) <- c("Genero", "Frecuencia")
+
+tabla_Genero
+```
+**De un total de 30 participantes analizados ($n = 30$), se observa una distribución relativamente equilibrada según el género, con una ligera predominancia del sexo masculino. El grupo Masculino representa la mayoría de la muestra con 17 participantes, lo que equivale al 56.7% del total; por su parte, el género Femenino registra 13 participantes, correspondientes al 43.3% restante.**
+
+
+```{r}
+tabla_Ciudad <- data.frame(sort(table(data$Ciudad),
+                                      decreasing = TRUE))
+
+colnames(tabla_Ciudad) <- c("Ciudad", "Frecuencia")
+
+tabla_Ciudad
+```
+**De un total de 30 participantes analizados ($n = 30$), la distribución geográfica se concentra en tres ciudades principales. Bogotá registra la mayor participación de la muestra con 13 personas, lo que representa el 43.3% del total. En segundo lugar se ubica Cali con 9 participantes (30.0%), seguida de Medellín, que agrupa a los 8 participantes restantes (26.7%).**
+
+
+```{r}
+tabla_Nivel_Educativo <- data.frame(sort(table(data$Nivel_Educativo),
+                                      decreasing = TRUE))
+
+colnames(tabla_Nivel_Educativo) <- c("Nivel_Educativo", "Frecuencia")
+
+tabla_Nivel_Educativo
+```
+**De un total de 30 participantes analizados ($n = 30$), se evidencia un alto nivel de formación académica en la muestra. La categoría predominante corresponde al nivel Universitario con 18 participantes, lo que representa el 60.0% del total. En segundo lugar se ubican quienes cuentan con Especialización, registrando 6 casos (20.0%), seguidos por el nivel de Maestría con 4 participantes (13.3%), lo que indica que exactamente una tercera parte de los encuestados (33.3%) posee formación de posgrado. Finalmente, el nivel Bachiller presenta la menor participación con 2 casos (6.7%).**
+
+
+```{r}
+tabla_Estado_Civil <- data.frame(sort(table(data$Estado_Civil),
+                                      decreasing = TRUE))
+
+colnames(tabla_Estado_Civil) <- c("Estado_Civil", "Frecuencia")
+
+tabla_Estado_Civil
+```
+**De un total de 30 participantes analizados ($n = 30$), la distribución según el estado civil evidencia un predominio de personas sin vínculo matrimonial. La categoría mayoritaria corresponde al estado Soltero(a) con 16 participantes, lo que representa el 53.3% del total. En segundo lugar se ubican las personas Casadas, registrando 12 casos (40.0%). Por último, la categoría Unión libre presenta la menor participación con 2 casos, equivalentes al 6.7% restante.**
+
+
+## ANÁLISIS DE VARIABLES CUALITATIVAS
+
+```{r}
+summary(data$Ingreso)
+```
+
+**Tenemos un problema con un ingreso negativo el cual no es el adecuado**
+
+
+```{r}
+boxplot(
+  data$Ingreso,
+  horizontal = TRUE,
+  col = "skyblue",
+  border = "darkblue",
+  main = "Cajas y Bigotes de Ingresos",
+  xlab = "Ingreso")
+```
+
+```{r}
+hist(
+  data$Ingreso,
+  horizontal = TRUE, #
+  col = "skyblue",
+  border = "darkblue",
+  main = "Histograma de Ingresos",
+  xlab = "Ingreso")
+```
+
+
+```{r}
+boxplot(
+  data$Edad,
+  horizontal = TRUE,
+  col = "skyblue",
+  border = "darkblue",
+  main = "Cajas y Bigotes de Edad",
+  xlab = "Edad")
+```
+
+
+```{r}
+hist(
+  data$Edad,
+  horizontal = TRUE,
+  col = "skyblue",
+  border = "darkblue",
+  main = "Cajas y Bigotes de Edad",
+  xlab = "Edad")
+```
+
+
+```{r}
+boxplot(
+  data$Hijos,
+  horizontal = TRUE,
+  col = "skyblue",
+  border = "darkblue",
+  main = "Cajas y Bigotes de Hijos",
+  xlab = "Hijos")
+```
+
+```{r}
+hist(
+  data$Hijos,
+  horizontal = TRUE,
+  col = "skyblue",
+  border = "darkblue",
+  main = "Cajas y Bigotes de Hijos",
+  xlab = "Hijos")
+```
+ 
+# 5. Limpieza de datos
+
+## Valores faltantes
+
+Valores perdidos en todo el data frame
+
+```{r}
+# Número total de datos perdidos en el dataframe
+total_na <- sum(is.na(data))
+
+print(paste("Total de datos perdidos:", total_na))
+```
+Total de datos perdidos 4.
+
+
+Valores faltantes por columnas
+
+```{r}
+library(dplyr)
+
+
+# Número de datos perdidos por columna
+na_por_columna <- colSums(is.na(data))
+
+# Crear un dataframe con los resultados
+
+tabla_na <- data.frame(
+  Columna = names(na_por_columna), # obtiene los nombres de las columnas
+  Datos_Perdidos = na_por_columna # contiene la cantidad de NA por variable
+)
+
+# tabla_na
+# Agregar una fila con el total de datos perdidos
+
+tabla_na <- rbind(tabla_na, data.frame(Columna = "Total", Datos_Perdidos = total_na)) # rbind() agrega filas a una tabla, una fila con Total y datos perdidos
+
+
+#tabla_na
+
+# Ordenar la tabla en orden descendente
+tabla_na_ordenada <- tabla_na %>%
+  filter(Columna != "Total") %>%  # Excluir la fila "Total"
+  arrange(desc(Datos_Perdidos)) %>%  # Ordenar de mayor a menor
+  rbind(data.frame(Columna = "Total", Datos_Perdidos = total_na))  # Agregar la fila "Total" al final
+
+tabla_na_ordenada 
+```
+
+## TOTAL DATOS DUPLICADOS 
+
+```{r}
+sum(duplicated(data))
+```
+**Identificamos datos duplicados**
+
+
+```{r}
+data[duplicated(data), ]
+```
+
+```{r}
+filas_repetidas <- data[c(1, 7, 30), ]
+filas_repetidas
+```
+
+
+
+```{r}
+data_sin <-(data[ , -1])
+head(data_sin)
+```
+
+```{r}
+sum(duplicated(data_sin))
+```
+
+```{r}
+data[duplicated(data_sin), ]
+```
+
+```{r}
+data_sin <- data[!duplicated(data[ , -1]), ]
+head(data_sin)
+```
+
+**Eliminamos datos duplicados**
+
+```{r}
+dim(data_sin)
+```
+

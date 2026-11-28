@@ -1,0 +1,32 @@
+# Configuración privada y archivos de sesión
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.pgpass
+**/.streamlit/secrets.toml
+**/.venv/
+**/venv/
+**/__pycache__/
+*.py[cod]
+**/.ipynb_checkpoints/
+**/.tmp/
+**/.pytest_cache/
+**/.vscode/
+**/.idea/
+*.log
+*.tmp
+**/.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+Thumbs.db
+desktop.ini
+.DS_Store
+# Microdatos y bases locales: se publican los resultados agregados
+**/DATOS/**
+!**/DATOS/.gitkeep
+**/procesados/**
+**/node_modules/
+_site/

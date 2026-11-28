@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portafolio de Ciencia de Datos: explora notebooks, datos y resultados de brecha digital, consumo energético y analítica predictiva en salud.">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>Ciencia de Datos — Del dato al descubrimiento</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/data.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="header wrap">
+    <a class="brand" href="#" aria-label="Ciencia de Datos, inicio"><span class="brand-mark">cd<span>↗</span></span><span>Ciencia<br>de Datos<span class="brand-dot">.</span></span></a>
+    <nav aria-label="Navegación principal"><a href="#proyectos">Proyectos</a><a href="#laboratorio">Laboratorio</a><a href="#recursos">Recursos <span id="nav-count"></span></a></nav>
+    <a class="github-link" href="https://github.com/sebastiansierra13/Ciencia_de_datos" target="_blank" rel="noopener">Ver en GitHub ↗</a>
+  </header>
+  <main id="contenido">
+    <section class="hero wrap">
+      <div class="hero-copy"><p class="eyebrow"><span class="live-dot"></span> BITÁCORA DE APRENDIZAJE · UPTC</p>
+        <h1>Del dato al<br><em>descubrimiento.</em></h1>
+        <p class="hero-description">Preguntar, preparar, explorar. Un espacio para recorrer el trabajo de Ciencia de Datos y encontrar las historias que hay detrás de los números.</p>
+        <div class="hero-actions"><a class="button dark" href="#proyectos">Explorar proyectos <span>↗</span></a><a class="text-link" href="#recursos">Todos los archivos <span>↓</span></a></div>
+        <div class="hero-tags"><span>Python & R</span><span>Datos reales</span><span>Análisis reproducible</span></div>
+      </div>
+      <div class="hero-visual" aria-label="Resultados de uso diario de internet por grupo de edad, ECV 2025">
+        <div class="visual-top"><span>EXPLORACIÓN / 001</span><span class="visual-chip">ECV 2025</span></div>
+        <div class="visual-heading"><span>Una brecha entre<br>generaciones.</span><strong id="hero-stat">66,09<span>%</span></strong></div>
+        <p class="visual-sub">Uso diario de internet en Colombia</p>
+        <div id="hero-chart" class="hero-chart"></div>
+        <div class="visual-bottom"><span>Fuente: resultados del proyecto · DANE</span><a href="#laboratorio" aria-label="Explorar los datos de brecha digital">↗</a></div>
+      </div>
+    </section>
+    <div class="stats-strip wrap"><div><strong>04</strong><span>rutas de aprendizaje</span></div><div><strong id="file-count">—</strong><span>recursos para explorar</span></div><div><strong>03</strong><span>campos de aplicación</span></div><div><span class="strip-symbol">↳</span><span>Del código a los resultados.<br>Todo en un mismo lugar.</span></div></div>
+
+    <section id="proyectos" class="section wrap">
+      <div class="section-heading"><div><p class="eyebrow">01 / EL RECORRIDO</p><h2>Una pregunta.<br>Un proyecto.</h2></div><p>Desde la limpieza de una primera base hasta la construcción de modelos predictivos. Sigue la ruta o empieza donde despierte tu curiosidad.</p></div>
+      <div class="project-grid">
+        <article class="project-card featured"><div class="card-top"><span class="pill">TAREA 01 · R</span><span>01 ↗</span></div><div class="project-art ecv-art" aria-hidden="true"><span>CO</span><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="art-caption">CONECTAR UN PAÍS</span></div><div class="card-body"><p class="eyebrow">SOCIEDAD & TECNOLOGÍA</p><h3>Brecha digital<br>en Colombia</h3><p>La frecuencia de uso de internet por edad, sexo y departamento en la ECV 2025.</p><div class="card-meta"><span>221.043 personas elegibles</span><span>R Markdown</span></div><a class="card-action" href="Tarea1/ECV2025_Brecha_Digital/PROYECTO_ECV2025.html">Leer el informe <span>↗</span></a><button class="secondary-action" data-project="ecv">Explorar archivos →</button></div></article>
+        <article class="project-card"><div class="card-top"><span class="pill">CLASE 03 · PYTHON</span><span>02 ↗</span></div><div class="project-art energy-art" aria-hidden="true"><svg viewBox="0 0 300 130"><path d="M0 105H300M0 65H300M0 25H300" stroke="currentColor" opacity=".12"/><path d="M0 110L28 103L55 106L80 92L105 55L130 42L155 61L180 26L205 39L230 68L255 54L280 92L300 99" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="180" cy="26" r="6" fill="#d5ef79" stroke="currentColor" stroke-width="2"/></svg><span class="art-caption">PREPARAR PARA PREDECIR</span></div><div class="card-body"><p class="eyebrow">ENERGÍA & SOSTENIBILIDAD</p><h3>El pulso energético<br>de Duitama</h3><p>Exploración, limpieza e imputación del consumo de recursos de la UPTC.</p><div class="card-meta"><span id="energy-card-count">68.707 registros preparados</span><span>Pandas</span></div><a class="card-action" href="notebooks/clase3__notebooks__taller_preparacion_datos.html">Abrir el notebook <span>↗</span></a><button class="secondary-action" data-project="energia">Explorar archivos →</button></div></article>
+        <article class="project-card"><div class="card-top"><span class="pill">CLASE 04 · PYTHON</span><span>03 ↗</span></div><div class="project-art health-art" aria-hidden="true"><svg viewBox="0 0 300 130"><path d="M0 70H66L83 51L99 87L122 18L147 111L166 70H217L234 54L250 70H300" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="166" cy="70" r="7" fill="#f2bb9e" stroke="currentColor" stroke-width="2"/></svg><span class="art-caption">DEL ANÁLISIS AL MODELO</span></div><div class="card-body"><p class="eyebrow">SALUD & APRENDIZAJE AUTOMÁTICO</p><h3>Analítica predictiva<br>en salud</h3><p>Tres modelos para estudiar cancelaciones, nivel de riesgo y costos de atención.</p><div class="card-meta"><span>3 pipelines entrenados</span><span>Scikit-learn · Streamlit</span></div><a class="card-action" href="notebooks/clase4__taller_salud__taller_salud.html">Abrir el notebook <span>↗</span></a><button class="secondary-action" data-project="salud">Explorar archivos →</button></div></article>
+      </div>
+      <div class="foundations"><span class="foundation-number">00</span><div><h3>Todo empieza con una buena limpieza.</h3><p>Fundamentos de R, exploración inicial y el notebook de la clase 2.</p></div><button class="text-link" data-project="fundamentos">Ver fundamentos <span>↗</span></button></div>
+    </section>
+
+    <section id="laboratorio" class="lab-section"><div class="wrap section">
+      <div class="section-heading"><div><p class="eyebrow">02 / MANOS A LOS DATOS</p><h2>Explora los resultados.</h2></div><p>Cambia de perspectiva y compara. Estas visualizaciones se construyen con los archivos y métricas del repositorio.</p></div>
+      <div class="lab-tabs" role="tablist" aria-label="Conjunto de resultados"><button id="tab-ecv" role="tab" aria-selected="true" aria-controls="lab-panel" data-lab="ecv">01 Brecha digital</button><button id="tab-energia" role="tab" aria-selected="false" aria-controls="lab-panel" data-lab="energia" tabindex="-1">02 Consumo energético</button><button id="tab-salud" role="tab" aria-selected="false" aria-controls="lab-panel" data-lab="salud" tabindex="-1">03 Modelos de salud</button></div>
+      <div id="lab-panel" class="lab-panel" role="tabpanel" aria-labelledby="tab-ecv"></div>
+    </div></section>
+
+    <section id="recursos" class="section wrap resources-section">
+      <div class="section-heading"><div><p class="eyebrow">03 / ARCHIVO ABIERTO</p><h2>Encuentra cada pieza.</h2></div><p>Informes, cuadernos, datasets, gráficos y código. Busca por nombre o navega por proyecto para llegar al archivo que necesitas.</p></div>
+      <div class="resource-toolbar"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar un archivo, tema o extensión…" aria-label="Buscar recursos"><kbd>/</kbd></label><label class="type-select">Formato<select id="type-filter"><option value="all">Todos los formatos</option><option>Notebook</option><option>Informe</option><option>Datos</option><option>Código</option><option>Documento</option><option>Gráfico</option><option>Modelo</option><option>Configuración</option></select></label></div>
+      <div class="filter-row" aria-label="Filtrar por proyecto"><button class="active" data-filter="all" aria-pressed="true">Todo</button><button data-filter="ecv" aria-pressed="false">Brecha digital</button><button data-filter="energia" aria-pressed="false">Energía</button><button data-filter="salud" aria-pressed="false">Salud</button><button data-filter="fundamentos" aria-pressed="false">Fundamentos</button><button data-filter="archivo" aria-pressed="false">Respaldos</button></div>
+      <div class="resource-summary"><p id="result-count" role="status" aria-live="polite"></p><button id="reset" class="reset">Limpiar filtros ↺</button></div>
+      <div class="resource-table"><div class="resource-table-head"><span>RECURSO / UBICACIÓN</span><span>FORMATO</span><span>TAMAÑO</span><span>ACCESO</span></div><div id="resource-list"></div></div>
+      <div class="pagination"><button id="prev" class="button outline">← Anterior</button><span id="page-count"></span><button id="next" class="button outline">Siguiente →</button></div>
+    </section>
+    <section class="reproduce wrap"><div><p class="eyebrow">APRENDER TAMBIÉN ES REPRODUCIR</p><h2>El resultado es solo<br>el comienzo.</h2><p>Abre los notebooks para seguir el proceso, descarga los datos y consulta las instrucciones de cada proyecto para ejecutarlo en tu entorno.</p></div><div class="reproduce-links"><a href="https://github.com/sebastiansierra13/Ciencia_de_datos" target="_blank" rel="noopener"><span>01</span> Código y documentación <b>↗</b></a><button data-resource="clase3/requirements.txt"><span>02</span> Dependencias de energía <b>↗</b></button><button data-resource="clase4/taller_salud/README.md"><span>03</span> Ejecutar la app de salud <b>↗</b></button><a href="Tarea1/ECV2025_Brecha_Digital/PROYECTO_ECV2025.html"><span>04</span> Informe completo ECV 2025 <b>↗</b></a><p>La web permite explorar resultados guardados. Los pipelines de Python, R y Streamlit se ejecutan en un entorno con sus dependencias.</p></div></section>
+  </main>
+  <footer class="wrap footer"><a class="brand" href="#"><span class="brand-mark">cd<span>↗</span></span><span>Ciencia de Datos.</span></a><p>Especialización en Inteligencia Artificial · UPTC<br>Un repositorio para aprender haciendo.</p><a href="https://github.com/sebastiansierra13" target="_blank" rel="noopener">Sebastián Sierra ↗</a><a href="#">Volver arriba ↑</a></footer>
+  <dialog id="preview"><div class="dialog-header"><div><p class="eyebrow" id="preview-type"></p><h2 id="preview-title"></h2></div><button id="close-preview" aria-label="Cerrar vista previa">×</button></div><p id="preview-path"></p><div id="preview-content"></div><div id="preview-actions" class="preview-actions"></div></dialog>
+  <noscript><p class="wrap">Activa JavaScript para usar el buscador y los gráficos. Puedes consultar todos los archivos directamente en <a href="https://github.com/sebastiansierra13/Ciencia_de_datos">el repositorio de GitHub</a>.</p></noscript>
+</body>
+</html>

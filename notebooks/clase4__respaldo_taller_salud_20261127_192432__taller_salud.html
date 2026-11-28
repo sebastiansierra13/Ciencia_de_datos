@@ -1,0 +1,402 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>taller salud · Ciencia de Datos</title>
+<link rel="stylesheet" href="../assets/style.css"><body class="notebook-page">
+<main class="notebook"><a class="back-link" href="../index.html#recursos">← Volver al explorador</a>
+<p class="eyebrow">CUADERNO DE TRABAJO</p><h1>taller salud</h1>
+<p>Vista de lectura del código, las explicaciones y las figuras guardadas. Para ejecutar las celdas, descarga el notebook original o ábrelo en Colab. Las salidas tabulares y de texto se consultan en el original.</p>
+<div class="preview-actions"><a class="button dark" download href="../clase4/respaldo_taller_salud_20261127_192432/taller_salud.ipynb">Descargar notebook ↓</a>
+<a class="button outline" target="_blank" rel="noopener" href="https://github.com/sebastiansierra13/Ciencia_de_datos/blob/main/clase4/respaldo_taller_salud_20261127_192432/taller_salud.ipynb">Ver en GitHub ↗</a>
+<a class="button outline" target="_blank" rel="noopener" href="https://colab.research.google.com/github/sebastiansierra13/Ciencia_de_datos/blob/main/clase4/respaldo_taller_salud_20261127_192432/taller_salud.ipynb">Abrir en Colab ↗</a></div>
+<p>Para ejecutar en Colab, carga también los datos y módulos indicados en la documentación del proyecto.</p>
+<h1>Taller Práctico de Salud &amp; Machine Learning con PostgreSQL (Neon)</h1>
+<p>Bienvenidos al taller práctico integral de Ciencia de Datos y Machine Learning aplicado al sector salud.</p>
+<h3>Objetivos del Taller:</h3>
+<ol>
+<li><strong>Fase 1: Consultas SQL y Extracción</strong> conectando a la base de datos PostgreSQL en Neon con el usuario <code>estudiante</code> (<code>DATABASE_URL_ESTUDIANTE</code>).</li>
+<li><strong>Fase 2: Exploración de Datos (EDA)</strong> identificando calidad, datos sucios, tipos y distribuciones.</li>
+<li><strong>Fase 3: Limpieza y Transformación (ETL)</strong> resolviendo anomalías de texto, outliers, nulos, duplicados y feature engineering.</li>
+<li><strong>Fase 4: Entrenamiento de Modelos de Machine Learning</strong>:</li>
+<li><strong>Modelo 1 (Clasificación Binaria)</strong>: Predicción de cancelación de citas (<code>Completada</code> vs <code>Cancelada</code>).</li>
+<li><strong>Modelo 2 (Clasificación Multiclase)</strong>: Estratificación de nivel de riesgo del paciente (<code>Bajo</code>, <code>Medio</code>, <code>Alto</code>).</li>
+<li><strong>Modelo 3 (Regresión)</strong>: Estimación del costo total de la consulta médica (<code>costo_total</code>).</li>
+<li><strong>Fase 5: Despliegue con Streamlit</strong>: Creación de una aplicación interactiva que consuma los modelos entrenados y permita hacer inferencias en tiempo real.</li>
+</ol>
+<blockquote>
+<p><strong>Instrucciones:</strong> En las celdas señaladas con <code># TODO: ESTUDIANTE</code>, deberás completar el código necesario siguiendo las indicaciones detalladas.</p>
+</blockquote>
+<h2>Diagrama Entidad-Relación (ERD)</h2>
+<p>A continuación se presenta el modelo relacional de la base de datos clínica (<code>neondb</code>), detallando las 6 entidades, sus atributos, tipos de datos, llaves primarias (<code>PK</code>) y llaves foráneas (<code>FK</code>):</p>
+<h3>Esquema Visual del Modelo Relacional:</h3>
+<p align="center">
+  <img src="../clase4/taller_salud/erd_modelo_referencia.png" alt="Diagrama Entidad-Relación" width="650"/>
+</p>
+
+<hr />
+<hr />
+<h2>0. Configuración del Entorno y Conexión Segura con <code>DATABASE_URL_ESTUDIANTE</code></h2>
+<details><summary>Ver código de la celda</summary><pre><code>import os
+import numpy as np
+import pandas as pd
+from dotenv import load_dotenv
+from sqlalchemy import create_engine, text
+
+# Cargar variables de entorno desde .env
+load_dotenv()
+
+# URL de conexión para el rol de solo lectura &#x27;estudiante&#x27;
+DATABASE_URL_ESTUDIANTE = os.getenv(
+    &quot;DATABASE_URL_ESTUDIANTE&quot;,
+    &quot;postgresql://USUARIO:CONFIGURAR_EN_ENV@HOST/BASE?sslmode=require&quot;
+)
+
+# Asegurar compatibilidad de prefijo SQLAlchemy con driver psycopg2
+db_url = DATABASE_URL_ESTUDIANTE
+if db_url.startswith(&quot;postgres://&quot;):
+    db_url = db_url.replace(&quot;postgres://&quot;, &quot;postgresql+psycopg2://&quot;, 1)
+elif db_url.startswith(&quot;postgresql://&quot;):
+    db_url = db_url.replace(&quot;postgresql://&quot;, &quot;postgresql+psycopg2://&quot;, 1)
+
+engine = create_engine(db_url)
+
+with engine.connect() as conn:
+    res = conn.execute(text(&quot;SELECT current_user, current_database(), version();&quot;)).fetchone()
+    print(f&quot;Conectado exitosamente como: {res[0]} a la base de datos: {res[1]}&quot;)
+    print(f&quot;Versión del motor: {res[2].split(&#x27;,&#x27;)[0]}&quot;)
+</code></pre></details>
+<hr />
+<h2>FASE 1: Consultas SQL y Extracción de Datos</h2>
+<p>Exploraremos la estructura de las tablas en la base de datos y extraeremos los conjuntos de datos consolidados para el posterior análisis.</p>
+<h3>Actividad 1.1: Conteo general de registros por tabla</h3>
+<p>Verifica la cantidad de registros existentes en cada una de las 6 tablas (<code>especialidades</code>, <code>consultorios</code>, <code>medicos</code>, <code>pacientes</code>, <code>citas</code>, <code>historiales_clinicos</code>).</p>
+<details><summary>Ver código de la celda</summary><pre><code># TODO: ESTUDIANTE
+# Escribe una consulta SQL que devuelva el nombre de la tabla y la cantidad de registros de cada una,
+# o ejecuta consultas individuales para almacenar un diccionario con los conteos.
+tablas = [&#x27;especialidades&#x27;, &#x27;consultorios&#x27;, &#x27;medicos&#x27;, &#x27;pacientes&#x27;, &#x27;citas&#x27;, &#x27;historiales_clinicos&#x27;]
+conteos = {}
+
+with engine.connect() as conn:
+    for tabla in tablas:
+        # Tu código aquí:
+        query = text(f&quot;SELECT COUNT(*) FROM {tabla};&quot;)
+        # conteos[tabla] = ...
+        pass
+
+print(&quot;Conteos por tabla:&quot;, conteos)</code></pre></details>
+<h3>Actividad 1.2: Extracción y consolidación de datos clínicos (JOIN)</h3>
+<p>Extrae un dataset analítico completo uniendo citas con pacientes, médicos, especialidades y sus respectivos historiales clínicos.</p>
+<details><summary>Ver código de la celda</summary><pre><code># TODO: ESTUDIANTE
+# Completa la consulta SQL con los JOINs correspondientes para unir citas, pacientes, medicos, especialidades e historiales_clinicos
+query_master = &quot;&quot;&quot;
+SELECT 
+    c.id_cita,
+    c.fecha_hora,
+    c.dias_anticipacion,
+    c.es_telemedicina,
+    c.estado AS estado_cita,
+    c.tiempo_espera_min,
+    c.duracion_min,
+    c.costo_total,
+    p.id_paciente,
+    p.documento,
+    p.nombres AS nombres_paciente,
+    p.apellidos AS apellidos_paciente,
+    p.fecha_nacimiento,
+    p.genero,
+    p.estrato,
+    p.imc,
+    p.hipertension,
+    p.diabetes,
+    p.telefono AS telefono_paciente,
+    p.email AS email_paciente,
+    m.id_medico,
+    m.anios_experiencia,
+    e.id_especialidad,
+    e.nombre AS especialidad,
+    e.tarifa_base,
+    h.id_historial,
+    h.presion_sistolica,
+    h.presion_diastolica,
+    h.nivel_glucosa,
+    h.nivel_riesgo,
+    h.diagnostico
+FROM citas c
+-- TODO: Agrega los JOIN necesarios:
+-- JOIN pacientes p ON ...
+-- JOIN medicos m ON ...
+-- JOIN especialidades e ON ...
+-- LEFT JOIN historiales_clinicos h ON ...
+&quot;&quot;&quot;
+
+# df_raw = pd.read_sql(query_master, con=engine)
+# print(f&quot;Dimensiones del dataset extraído: {df_raw.shape}&quot;)
+# df_raw.head()</code></pre></details>
+<hr />
+<h2>FASE 2: Exploración de Datos (EDA) y Diagnóstico de Datos Sucios</h2>
+<p>En esta fase analizaremos la calidad de los datos, identificando inconsistencias intencionales inyectadas en la base de datos.</p>
+<h3>Actividad 2.1: Detección de inconsistencias categóricas y de texto</h3>
+<p>Inspecciona los valores únicos de <code>especialidad</code>, <code>genero</code>, <code>estado_cita</code> y <code>diagnostico</code>.</p>
+<details><summary>Ver código de la celda</summary><pre><code># TODO: ESTUDIANTE
+# Muestra los valores únicos y frecuencias de las siguientes columnas para identificar datos sucios:
+# - df_raw[&#x27;estado_cita&#x27;].value_counts(dropna=False)
+# - df_raw[&#x27;genero&#x27;].value_counts(dropna=False)
+# - df_raw[&#x27;especialidad&#x27;].unique()
+# - df_raw[&#x27;diagnostico&#x27;].value_counts(dropna=False).head(10)
+
+# Escribe tu código aquí:
+</code></pre></details>
+<h3>Actividad 2.2: Detección de valores atípicos (Outliers) y Nulos en variables numéricas</h3>
+<p>Identifica valores anómalos (por ejemplo: IMC negativo o &gt; 90, tiempos de espera negativos, fechas de nacimiento en el futuro &gt; 2026 o anteriores a 1900).</p>
+<details><summary>Ver código de la celda</summary><pre><code># TODO: ESTUDIANTE
+# 1. Calcula estadísticas descriptivas con .describe() sobre variables numéricas: imc, tiempo_espera_min, costo_total, duracion_min
+# 2. Revisa el conteo de nulos por columna con df_raw.isnull().sum()
+# 3. Identifica cuántos pacientes tienen fechas de nacimiento &gt; &#x27;2026-01-01&#x27; o &lt; &#x27;1900-01-01&#x27;
+
+# Escribe tu código aquí:
+</code></pre></details>
+<hr />
+<h2>FASE 3: Limpieza y Transformación (ETL)</h2>
+<p>Construiremos una pipeline de limpieza para preparar datasets limpios y transformados listos para Machine Learning.</p>
+<h3>Actividad 3.1: Normalización de texto y corrección de categorías</h3>
+<ul>
+<li>Limpiar espacios en blanco (<code>strip()</code>) y estandarizar mayúsculas/minúsculas.</li>
+<li>Unificar <code>genero</code>: <code>'M'</code> y <code>'masculino'</code> a <code>'M'</code>, <code>'F'</code> y <code>'femenino'</code> a <code>'F'</code>.</li>
+<li>Corregir <code>estado_cita</code>: <code>'Canselada'</code> a <code>'Cancelada'</code>, unificar minúsculas/mayúsculas y descartar o imputar registros inválidos.</li>
+</ul>
+<details><summary>Ver código de la celda</summary><pre><code># TODO: ESTUDIANTE
+# Implementa la función de limpieza de texto y categorías
+def limpiar_categorias(df):
+    df_clean = df.copy()
+    
+    # 1. Limpieza de especialidad (strip y título)
+    # df_clean[&#x27;especialidad&#x27;] = ...
+    
+    # 2. Estandarización de género
+    # Mapear a &#x27;M&#x27; o &#x27;F&#x27;
+    
+    # 3. Limpieza de estado de cita
+    # Mapear &#x27;Canselada&#x27; -&gt; &#x27;Cancelada&#x27;, &#x27;completada&#x27; -&gt; &#x27;Completada&#x27;, etc.
+    
+    return df_clean
+
+# df_limpio = limpiar_categorias(df_raw)</code></pre></details>
+<h3>Actividad 3.2: Tratamiento de Outliers, Nulos y Fechas</h3>
+<ul>
+<li>Filtrar o imputar IMC que estén fuera del rango biológico razonable (10 a 60).</li>
+<li>Imputar o corregir <code>tiempo_espera_min</code> negativos o extremos con la mediana.</li>
+<li>Calcular la variable calculada <code>edad</code> a partir de <code>fecha_nacimiento</code> y filtrar edades absurdas (&lt; 0 o &gt; 120).</li>
+</ul>
+<details><summary>Ver código de la celda</summary><pre><code># TODO: ESTUDIANTE
+# Completa la función para corregir outliers y crear la variable edad:
+def limpiar_outliers_y_fechas(df):
+    df_clean = df.copy()
+    
+    # 1. Convertir fecha_nacimiento y fecha_hora a datetime
+    # df_clean[&#x27;fecha_nacimiento&#x27;] = pd.to_datetime(df_clean[&#x27;fecha_nacimiento&#x27;], errors=&#x27;coerce&#x27;)
+    # df_clean[&#x27;fecha_hora&#x27;] = pd.to_datetime(df_clean[&#x27;fecha_hora&#x27;], errors=&#x27;coerce&#x27;)
+    
+    # 2. Calcular edad en años
+    # df_clean[&#x27;edad&#x27;] = ...
+    
+    # 3. Filtrar edades no válidas (entre 0 y 110 años)
+    
+    # 4. Tratar IMC: corregir o imputar valores &lt; 12 o &gt; 60 con la mediana
+    
+    # 5. Tratar tiempo_espera_min: si es negativo o nulo, reemplazar por la mediana
+    
+    # 6. Extraer hora de la cita para ML (df_clean[&#x27;hora_cita&#x27;] = df_clean[&#x27;fecha_hora&#x27;].dt.hour)
+    
+    return df_clean
+
+# df_limpio = limpiar_outliers_y_fechas(df_limpio)</code></pre></details>
+<hr />
+<h2>FASE 4: Entrenamiento de Modelos de Machine Learning</h2>
+<p>Entrenaremos 3 modelos clave para la gestión hospitalaria:</p>
+<h3>Modelo 1: Clasificación Binaria - Predicción de Cancelación de Citas</h3>
+<p><strong>Objetivo:</strong> Predecir si una cita será <code>Completada</code> (0) o <code>Cancelada</code> (1) antes de que ocurra.
+- Variables explicativas sugeridas: <code>dias_anticipacion</code>, <code>es_telemedicina</code>, <code>hora_cita</code>, <code>edad</code>, <code>estrato</code>.</p>
+<details><summary>Ver código de la celda</summary><pre><code>from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score
+
+# TODO: ESTUDIANTE
+# 1. Filtrar registros donde estado_cita esté en [&#x27;Completada&#x27;, &#x27;Cancelada&#x27;]
+# 2. Crear variable objetivo binaria: y = (estado == &#x27;Cancelada&#x27;).astype(int)
+# 3. Seleccionar variables X y aplicar codificación si corresponde
+# 4. Dividir en train/test (80/20) con stratify=y
+# 5. Entrenar RandomForestClassifier o LogisticRegression
+# 6. Evaluar con classification_report y roc_auc_score
+
+# X = ...
+# y = ...
+# X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+# modelo_citas = RandomForestClassifier(random_state=42)
+# modelo_citas.fit(X_train, y_train)
+# y_pred = modelo_citas.predict(X_test)
+# print(classification_report(y_test, y_pred))</code></pre></details>
+<h3>Modelo 2: Clasificación Multiclase - Estratificación del Nivel de Riesgo</h3>
+<p><strong>Objetivo:</strong> Clasificar el nivel de riesgo clínico del paciente en <code>Bajo</code>, <code>Medio</code> o <code>Alto</code>.
+- Variables explicativas sugeridas: <code>edad</code>, <code>imc</code>, <code>hipertension</code>, <code>diabetes</code>, <code>presion_sistolica</code>, <code>nivel_glucosa</code>.</p>
+<details><summary>Ver código de la celda</summary><pre><code>from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.metrics import accuracy_score
+
+# TODO: ESTUDIANTE
+# 1. Filtrar los registros que tengan historial clínico (nivel_riesgo no nulo)
+# 2. Definir variables predictoras: X_riesgo = [&#x27;edad&#x27;, &#x27;imc&#x27;, &#x27;hipertension&#x27;, &#x27;diabetes&#x27;, &#x27;presion_sistolica&#x27;, &#x27;nivel_glucosa&#x27;]
+# 3. Definir y_riesgo = df_riesgo[&#x27;nivel_riesgo&#x27;]
+# 4. Dividir en conjunto de entrenamiento y prueba
+# 5. Entrenar un modelo de clasificación multiclase (GradientBoostingClassifier o RandomForestClassifier)
+# 6. Mostrar matriz de confusión y reporte de métricas
+
+# Escribe tu código aquí:
+</code></pre></details>
+<h3>Modelo 3: Regresión - Estimación del Costo Total de la Consulta Médica</h3>
+<p><strong>Objetivo:</strong> Predecir <code>costo_total</code> en función de las características de la cita y del profesional.
+- Variables predictoras sugeridas: <code>tarifa_base</code>, <code>duracion_min</code>, <code>anios_experiencia</code>, <code>estrato</code>, <code>es_telemedicina</code>.</p>
+<details><summary>Ver código de la celda</summary><pre><code>from sklearn.linear_model import Ridge
+from sklearn.metrics import mean_squared_error, r2_score, mean_absolute_error
+
+# TODO: ESTUDIANTE
+# 1. Filtrar registros donde costo_total &gt; 0 (eliminar outliers erróneos)
+# 2. Definir X_costo y y_costo = df_costo[&#x27;costo_total&#x27;]
+# 3. Separar en train y test (80/20)
+# 4. Ajustar modelo de regresión (Ridge, RandomForestRegressor o LinearRegression)
+# 5. Imprimir R^2, RMSE y MAE
+
+# Escribe tu código aquí:
+</code></pre></details>
+<hr />
+<h2>FASE 5: Despliegue en Aplicación Web con Streamlit</h2>
+<p>A continuación, crearemos un script independiente <code>app.py</code> que cargue la conexión o los modelos y permita a los usuarios interactuar con predicciones en tiempo real mediante una interfaz gráfica en Streamlit.</p>
+<h3>Actividad 5.1: Exportar modelos entrenados con Joblib / Pickle</h3>
+<p>Guarda los modelos entrenados para que la aplicación Streamlit los pueda cargar rápidamente.</p>
+<details><summary>Ver código de la celda</summary><pre><code>import joblib
+
+# TODO: ESTUDIANTE
+# Guarda tus modelos entrenados en archivos .joblib:
+# joblib.dump(modelo_citas, &#x27;modelo_citas.joblib&#x27;)
+# joblib.dump(modelo_riesgo, &#x27;modelo_riesgo.joblib&#x27;)
+# joblib.dump(modelo_costo, &#x27;modelo_costo.joblib&#x27;)
+print(&quot;Celdas preparadas para guardar modelos con joblib.&quot;)</code></pre></details>
+<h3>Actividad 5.2: Generación del código de la aplicación <code>app.py</code></h3>
+<p>La siguiente celda escribe la plantilla de la aplicación interactiva <code>app.py</code> en la raíz del proyecto para que los estudiantes agreguen widgets interactivos (sliders, selectboxes, botones de predicción).</p>
+<details><summary>Ver código de la celda</summary><pre><code>codigo_app = &#x27;&#x27;&#x27;import streamlit as st
+import pandas as pd
+import numpy as np
+import joblib
+import os
+from dotenv import load_dotenv
+from sqlalchemy import create_engine, text
+
+load_dotenv()
+
+st.set_page_config(page_title=&quot;Panel de Salud &amp; ML&quot;, layout=&quot;wide&quot;)
+st.title(&quot;🏥 Plataforma de Inteligencia Clínica y Predicciones en Salud&quot;)
+
+st.sidebar.header(&quot;Navegación del Taller&quot;)
+opcion = st.sidebar.radio(&quot;Selecciona un Módulo:&quot;, [
+    &quot;1. Monitor de Citas en Vivo&quot;,
+    &quot;2. Predictor de Cancelación de Citas&quot;,
+    &quot;3. Clasificador de Riesgo de Paciente&quot;,
+    &quot;4. Calculadora de Costos de Cita&quot;
+])
+
+# Conexión a Neon con DATABASE_URL_ESTUDIANTE
+DATABASE_URL_ESTUDIANTE = os.getenv(&quot;DATABASE_URL_ESTUDIANTE&quot;, &quot;postgresql://USUARIO:CONFIGURAR_EN_ENV@HOST/BASE?sslmode=require&quot;)
+
+@st.cache_resource
+def get_engine():
+    if not DATABASE_URL_ESTUDIANTE:
+        return None
+    url = DATABASE_URL_ESTUDIANTE
+    if url.startswith(&quot;postgres://&quot;):
+        url = url.replace(&quot;postgres://&quot;, &quot;postgresql://&quot;, 1)
+    return create_engine(url)
+
+engine = get_engine()
+
+if opcion == &quot;1. Monitor de Citas en Vivo&quot;:
+    st.subheader(&quot;📊 Citas Registradas en el Sistema&quot;)
+    if engine:
+        with engine.connect() as conn:
+            df = pd.read_sql(&quot;SELECT id_cita, fecha_hora, dias_anticipacion, es_telemedicina, estado, costo_total FROM citas LIMIT 10;&quot;, conn)
+        st.dataframe(df)
+    else:
+        st.error(&quot;DATABASE_URL_ESTUDIANTE no configurada.&quot;)
+
+elif opcion == &quot;2. Predictor de Cancelación de Citas&quot;:
+    st.subheader(&quot;🔮 Predecir Probabilidad de Cancelación de Cita&quot;)
+    # TODO: ESTUDIANTE - Crear widgets interactivos con Streamlit
+    anticipacion = st.slider(&quot;Días de anticipación:&quot;, min_value=1, max_value=60, value=15)
+    telemedicina = st.checkbox(&quot;¿Es consulta por telemedicina?&quot;)
+    hora = st.slider(&quot;Hora de la cita (formato 24h):&quot;, min_value=7, max_value=20, value=10)
+    edad = st.number_input(&quot;Edad del paciente:&quot;, min_value=0, max_value=100, value=35)
+    estrato = st.selectbox(&quot;Estrato socioeconómico:&quot;, [1, 2, 3, 4, 5, 6])
+    
+    if st.button(&quot;Calcular Riesgo de Cancelación&quot;):
+        # TODO: ESTUDIANTE - Cargar modelo_citas.joblib y predecir:
+        st.info(&quot;Completa este bloque cargando el modelo entrenado para generar la probabilidad.&quot;)
+
+elif opcion == &quot;3. Clasificador de Riesgo de Paciente&quot;:
+    st.subheader(&quot;🩺 Estratificación de Riesgo Clínico (Bajo / Medio / Alto)&quot;)
+    # TODO: ESTUDIANTE - Entradas de signos vitales y antecedentes
+    imc = st.number_input(&quot;Índice de Masa Corporal (IMC):&quot;, min_value=10.0, max_value=60.0, value=25.0)
+    presion_sistolica = st.number_input(&quot;Presión Sistólica (mmHg):&quot;, min_value=80.0, max_value=220.0, value=120.0)
+    glucosa = st.number_input(&quot;Nivel de Glucosa (mg/dL):&quot;, min_value=60.0, max_value=350.0, value=95.0)
+    tiene_hipertension = st.checkbox(&quot;Diagnóstico de Hipertensión&quot;)
+    tiene_diabetes = st.checkbox(&quot;Diagnóstico de Diabetes&quot;)
+    
+    if st.button(&quot;Clasificar Nivel de Riesgo&quot;):
+        # TODO: ESTUDIANTE - Cargar modelo_riesgo.joblib y predecir
+        st.info(&quot;Completa este bloque con la inferencia del modelo multiclase.&quot;)
+
+elif opcion == &quot;4. Calculadora de Costos de Cita&quot;:
+    st.subheader(&quot;💰 Estimador de Costo Total de la Consulta Médica&quot;)
+    tarifa_base = st.number_input(&quot;Tarifa base de la especialidad ($):&quot;, min_value=30000.0, max_value=300000.0, value=80000.0)
+    duracion = st.slider(&quot;Duración estimada (minutos):&quot;, min_value=10, max_value=120, value=30)
+    experiencia = st.slider(&quot;Años de experiencia del especialista:&quot;, min_value=1, max_value=40, value=10)
+    
+    if st.button(&quot;Estimar Costo&quot;):
+        # TODO: ESTUDIANTE - Cargar modelo_costo.joblib y estimar costo_total
+        st.info(&quot;Completa este bloque con la inferencia del modelo de regresión.&quot;)
+&#x27;&#x27;&#x27;
+
+with open(&#x27;app.py&#x27;, &#x27;w&#x27;, encoding=&#x27;utf-8&#x27;) as f:
+    f.write(codigo_app)
+
+print(&quot;Archivo app.py generado exitosamente.&quot;)</code></pre></details>
+<h3>Actividad 5.3: Instrucciones de Puesta en Marcha en la Terminal Nativa</h3>
+<p>Sigue atentamente esta guía paso a paso para ejecutar la aplicación web interactiva de Streamlit desde la terminal de tu computador:</p>
+<h4>1. Verificación previa de archivos</h4>
+<p>Antes de iniciar el servidor, asegúrate de haber ejecutado con éxito las celdas de las Actividades 5.1 y 5.2. Verifica que en la carpeta de tu proyecto existan los siguientes archivos generados:
+- <code>app.py</code>
+- <code>modelo_citas.joblib</code>
+- <code>modelo_riesgo.joblib</code>
+- <code>modelo_costo.joblib</code></p>
+<h4>2. Abrir la terminal de tu PC en la carpeta del proyecto</h4>
+<ul>
+<li><strong>Windows (método rápido recomendado):</strong> Abre la carpeta del proyecto en el Explorador de archivos de Windows, haz clic sobre la barra de direcciones superior (donde se muestra la ruta de la carpeta), escribe <code>cmd</code> y presiona <strong>Enter</strong>. Se abrirá una ventana de símbolo del sistema ubicada exactamente en la carpeta del proyecto.</li>
+<li><strong>Mac / Linux:</strong> Abre la aplicación <strong>Terminal</strong> y desplázate hasta la carpeta del proyecto utilizando el comando <code>cd</code>, por ejemplo:
+  <code>bash
+  cd /ruta/a/tu/carpeta/Proyecto_Salud_IA</code></li>
+</ul>
+<h4>3. Activar el entorno virtual (<code>.venv</code>)</h4>
+<p>Ejecuta el comando correspondiente a tu sistema operativo:
+- <strong>En Windows (Símbolo del sistema / CMD):</strong>
+  <code>cmd
+  .venv\Scripts\activate</code>
+- <strong>En Mac / Linux:</strong>
+  <code>bash
+  source .venv/bin/activate</code></p>
+<blockquote>
+<p><strong>Verificación:</strong> Comprueba que al inicio de la línea de comandos aparezca el prefijo <code>(.venv)</code>, lo que indica que el entorno virtual está activo y cuenta con todas las librerías necesarias.</p>
+</blockquote>
+<h4>4. Ejecutar la aplicación web con Streamlit</h4>
+<p>Una vez activado el entorno, escribe el siguiente comando y presiona <strong>Enter</strong>:</p>
+<pre><code class="language-bash">streamlit run app.py
+</code></pre>
+<ul>
+<li><strong>Primera ejecución (correo electrónico):</strong> Si Streamlit te solicita ingresar un email (<code>Email:</code>), simplemente <strong>presiona Enter en blanco</strong> para omitirlo.</li>
+<li><strong>Visualización en el navegador:</strong> Se abrirá automáticamente tu navegador web predeterminado en la dirección <code>http://localhost:8501</code>. Mantén la ventana de la terminal abierta mientras utilices la plataforma.</li>
+<li><strong>Detener el servidor:</strong> Cuando desees cerrar la aplicación, regresa a la ventana de la terminal y presiona <strong><code>Ctrl + C</code></strong> para apagar el servidor de Streamlit.</li>
+</ul></main></body></html>

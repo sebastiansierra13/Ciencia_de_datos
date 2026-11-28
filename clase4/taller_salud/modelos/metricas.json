@@ -1,0 +1,228 @@
+{
+  "citas": {
+    "objetivo": "estado_cita",
+    "variables": [
+      "dias_anticipacion",
+      "es_telemedicina",
+      "hora_cita",
+      "edad",
+      "estrato"
+    ],
+    "algoritmo": "RandomForestClassifier",
+    "semilla": 42,
+    "filas_fuente": 1000,
+    "filas_utilizadas": 900,
+    "excluidas_sin_objetivo_valido": 100,
+    "entrenamiento": 720,
+    "prueba": 180,
+    "pacientes_entrenamiento": 360,
+    "pacientes_prueba": 90,
+    "pacientes_compartidos": 0,
+    "predictoras_totalmente_nulas_en_train": [],
+    "metricas": {
+      "accuracy": 0.5611111111111111,
+      "F1_macro": 0.5510088093208297,
+      "F1_ponderado": 0.5607369517855452,
+      "precision": 0.4868421052631579,
+      "recall": 0.4805194805194805,
+      "F1": 0.48366013071895425,
+      "ROC_AUC": 0.5707981339049301
+    },
+    "linea_base": {
+      "accuracy": 0.5722222222222222,
+      "F1_macro": 0.36395759717314485,
+      "F1_ponderado": 0.41652925009815467,
+      "precision": 0.0,
+      "recall": 0.0,
+      "F1": 0.0,
+      "ROC_AUC": 0.5
+    },
+    "clases": [
+      "Completada",
+      "Cancelada"
+    ],
+    "matriz_confusion": [
+      [
+        64,
+        39
+      ],
+      [
+        40,
+        37
+      ]
+    ],
+    "reporte_por_clase": {
+      "Completada": {
+        "precision": 0.6153846153846154,
+        "recall": 0.6213592233009708,
+        "f1-score": 0.6183574879227053,
+        "support": 103.0
+      },
+      "Cancelada": {
+        "precision": 0.4868421052631579,
+        "recall": 0.4805194805194805,
+        "f1-score": 0.48366013071895425,
+        "support": 77.0
+      },
+      "accuracy": 0.5611111111111111,
+      "macro avg": {
+        "precision": 0.5511133603238867,
+        "recall": 0.5509393519102257,
+        "f1-score": 0.5510088093208297,
+        "support": 180.0
+      },
+      "weighted avg": {
+        "precision": 0.5603969860548808,
+        "recall": 0.5611111111111111,
+        "f1-score": 0.5607369517855452,
+        "support": 180.0
+      }
+    },
+    "balance_total": {
+      "0": 518,
+      "1": 382
+    },
+    "balance_train": {
+      "0": 415,
+      "1": 305
+    },
+    "balance_test": {
+      "0": 103,
+      "1": 77
+    }
+  },
+  "riesgo": {
+    "objetivo": "nivel_riesgo",
+    "variables": [
+      "edad",
+      "imc",
+      "hipertension",
+      "diabetes",
+      "presion_sistolica",
+      "nivel_glucosa"
+    ],
+    "algoritmo": "GradientBoostingClassifier",
+    "semilla": 42,
+    "filas_fuente": 1000,
+    "filas_utilizadas": 900,
+    "excluidas_sin_objetivo_valido": 100,
+    "entrenamiento": 720,
+    "prueba": 180,
+    "pacientes_entrenamiento": 400,
+    "pacientes_prueba": 100,
+    "pacientes_compartidos": 0,
+    "predictoras_totalmente_nulas_en_train": [],
+    "metricas": {
+      "accuracy": 0.9777777777777777,
+      "F1_macro": 0.977692719265753,
+      "F1_ponderado": 0.9779053655458149
+    },
+    "linea_base": {
+      "accuracy": 0.5111111111111111,
+      "F1_macro": 0.22549019607843138,
+      "F1_ponderado": 0.34575163398692815
+    },
+    "clases": [
+      "Bajo",
+      "Medio",
+      "Alto"
+    ],
+    "matriz_confusion": [
+      [
+        43,
+        0,
+        0
+      ],
+      [
+        3,
+        89,
+        0
+      ],
+      [
+        0,
+        1,
+        44
+      ]
+    ],
+    "reporte_por_clase": {
+      "Bajo": {
+        "precision": 0.9347826086956522,
+        "recall": 1.0,
+        "f1-score": 0.9662921348314607,
+        "support": 43.0
+      },
+      "Medio": {
+        "precision": 0.9888888888888889,
+        "recall": 0.967391304347826,
+        "f1-score": 0.978021978021978,
+        "support": 92.0
+      },
+      "Alto": {
+        "precision": 1.0,
+        "recall": 0.9777777777777777,
+        "f1-score": 0.9887640449438202,
+        "support": 45.0
+      },
+      "accuracy": 0.9777777777777777,
+      "macro avg": {
+        "precision": 0.9745571658615138,
+        "recall": 0.9817230273752013,
+        "f1-score": 0.977692719265753,
+        "support": 180.0
+      },
+      "weighted avg": {
+        "precision": 0.9787412775093934,
+        "recall": 0.9777777777777777,
+        "f1-score": 0.977905365545815,
+        "support": 180.0
+      }
+    },
+    "balance_total": {
+      "Medio": 459,
+      "Alto": 224,
+      "Bajo": 217
+    },
+    "balance_train": {
+      "Medio": 367,
+      "Alto": 179,
+      "Bajo": 174
+    },
+    "balance_test": {
+      "Medio": 92,
+      "Alto": 45,
+      "Bajo": 43
+    }
+  },
+  "costo": {
+    "objetivo": "costo_total",
+    "variables": [
+      "tarifa_base",
+      "duracion_min",
+      "anios_experiencia",
+      "estrato",
+      "es_telemedicina"
+    ],
+    "algoritmo": "Ridge",
+    "semilla": 42,
+    "filas_fuente": 1000,
+    "filas_utilizadas": 980,
+    "excluidas_sin_objetivo_valido": 20,
+    "entrenamiento": 784,
+    "prueba": 196,
+    "pacientes_entrenamiento": 392,
+    "pacientes_prueba": 98,
+    "pacientes_compartidos": 0,
+    "predictoras_totalmente_nulas_en_train": [],
+    "metricas": {
+      "MAE": 15053.281792122942,
+      "RMSE": 21625.901444622734,
+      "R2": 0.942003258837828
+    },
+    "linea_base": {
+      "MAE": 70446.66613442315,
+      "RMSE": 90247.24610687477,
+      "R2": -0.010003942205970118
+    },
+    "predicciones_negativas_test": 3
+  }
+}

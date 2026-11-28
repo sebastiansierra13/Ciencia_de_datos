@@ -1,0 +1,609 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>taller salud desarrollado · Ciencia de Datos</title>
+<link rel="stylesheet" href="../assets/style.css"><body class="notebook-page">
+<main class="notebook"><a class="back-link" href="../index.html#recursos">← Volver al explorador</a>
+<p class="eyebrow">CUADERNO DE TRABAJO</p><h1>taller salud desarrollado</h1>
+<p>Vista de lectura del código, las explicaciones y las figuras guardadas. Para ejecutar las celdas, descarga el notebook original o ábrelo en Colab. Las salidas tabulares y de texto se consultan en el original.</p>
+<div class="preview-actions"><a class="button dark" download href="../clase4/respaldo_taller_salud_20261127_192432/taller_salud_desarrollado.ipynb">Descargar notebook ↓</a>
+<a class="button outline" target="_blank" rel="noopener" href="https://github.com/sebastiansierra13/Ciencia_de_datos/blob/main/clase4/respaldo_taller_salud_20261127_192432/taller_salud_desarrollado.ipynb">Ver en GitHub ↗</a>
+<a class="button outline" target="_blank" rel="noopener" href="https://colab.research.google.com/github/sebastiansierra13/Ciencia_de_datos/blob/main/clase4/respaldo_taller_salud_20261127_192432/taller_salud_desarrollado.ipynb">Abrir en Colab ↗</a></div>
+<p>Para ejecutar en Colab, carga también los datos y módulos indicados en la documentación del proyecto.</p>
+<h1>Taller Práctico de Salud &amp; Machine Learning con PostgreSQL (Neon)</h1>
+<p>Bienvenidos al taller práctico integral de Ciencia de Datos y Machine Learning aplicado al sector salud.</p>
+<h3>Objetivos del Taller:</h3>
+<ol>
+<li><strong>Fase 1: Consultas SQL y Extracción</strong> conectando a la base de datos PostgreSQL en Neon con el usuario <code>estudiante</code> (<code>DATABASE_URL_ESTUDIANTE</code>).</li>
+<li><strong>Fase 2: Exploración de Datos (EDA)</strong> identificando calidad, datos sucios, tipos y distribuciones.</li>
+<li><strong>Fase 3: Limpieza y Transformación (ETL)</strong> resolviendo anomalías de texto, outliers, nulos, duplicados y feature engineering.</li>
+<li><strong>Fase 4: Entrenamiento de Modelos de Machine Learning</strong>:</li>
+<li><strong>Modelo 1 (Clasificación Binaria)</strong>: Predicción de cancelación de citas (<code>Completada</code> vs <code>Cancelada</code>).</li>
+<li><strong>Modelo 2 (Clasificación Multiclase)</strong>: Estratificación de nivel de riesgo del paciente (<code>Bajo</code>, <code>Medio</code>, <code>Alto</code>).</li>
+<li><strong>Modelo 3 (Regresión)</strong>: Estimación del costo total de la consulta médica (<code>costo_total</code>).</li>
+<li><strong>Fase 5: Despliegue con Streamlit</strong>: Creación de una aplicación interactiva que consuma los modelos entrenados y permita hacer inferencias en tiempo real.</li>
+</ol>
+<blockquote>
+<p><strong>Instrucciones:</strong> En las celdas señaladas con <code># TODO: ESTUDIANTE</code>, deberás completar el código necesario siguiendo las indicaciones detalladas.</p>
+</blockquote>
+<h2>Diagrama Entidad-Relación (ERD)</h2>
+<p>A continuación se presenta el modelo relacional de la base de datos clínica (<code>neondb</code>), detallando las 6 entidades, sus atributos, tipos de datos, llaves primarias (<code>PK</code>) y llaves foráneas (<code>FK</code>):</p>
+<h3>Esquema Visual del Modelo Relacional:</h3>
+<p align="center">
+  <img src="../clase4/taller_salud/erd_modelo_referencia.png" alt="Diagrama Entidad-Relación" width="650"/>
+</p>
+
+<hr />
+<hr />
+<h2>0. Configuración del Entorno y Conexión Segura con <code>DATABASE_URL_ESTUDIANTE</code></h2>
+<h3>Ejecución de la Fase 1: alcance y privacidad</h3>
+<p>Se ejecutan la conexión y las actividades 1.1 y 1.2, en ese orden. Las comprobaciones
+adicionales identifican estructura, llaves y calidad de las relaciones; no realizan la EDA
+de la Fase 2 ni limpian datos. Todas las consultas escritas aquí son <code>SELECT</code>.</p>
+<p>La siguiente celda configura las conexiones PostgreSQL del kernel como <strong>transacciones de
+solo lectura</strong> antes de ejecutar la celda original de conexión. También impide ejecutar
+sentencias de usuario distintas de SELECT a través de SQLAlchemy. No cambia permisos ni
+configuración persistente de la base. Las operaciones de protocolo necesarias para abrir
+y cerrar transacciones las gestiona el controlador.</p>
+<p>Las credenciales de respaldo ya incluidas por el profesor no se imprimen ni se copian.
+<code>df_raw</code> se conserva únicamente en memoria: contiene identificadores y datos personales
+de la consulta original. No debe visualizarse con <code>head()</code>, <code>display(df_raw)</code> ni exportarse.
+Las salidas guardadas contienen exclusivamente metadatos y conteos agregados.</p>
+<details><summary>Ver código de la celda</summary><pre><code>from sqlalchemy import event
+from sqlalchemy.engine import Engine
+from psycopg2.extensions import connection as ConexionPostgreSQL
+
+# Registrar una sola vez por kernel, para poder volver a ejecutar esta celda.
+if not globals().get(&#x27;_guardas_fase1_registradas&#x27;, False):
+    @event.listens_for(Engine, &#x27;connect&#x27;)
+    def _conexion_solo_lectura(conexion_dbapi, registro):
+        if isinstance(conexion_dbapi, ConexionPostgreSQL):
+            conexion_dbapi.set_session(readonly=True)
+
+    @event.listens_for(Engine, &#x27;before_cursor_execute&#x27;)
+    def _solo_select(conn, cursor, statement, parameters, context, executemany):
+        if not statement.lstrip().upper().startswith(&#x27;SELECT&#x27;):
+            raise RuntimeError(&#x27;Fase 1: solo se permiten consultas SELECT.&#x27;)
+
+    _guardas_fase1_registradas = True
+
+print(&#x27;Protección de solo lectura configurada; no se muestran credenciales.&#x27;)</code></pre></details>
+<details><summary>Ver código de la celda</summary><pre><code># Configuración y aplicación se implementan en módulos externos seguros.
+</code></pre></details>
+<hr />
+<h2>FASE 1: Consultas SQL y Extracción de Datos</h2>
+<p>Exploraremos la estructura de las tablas en la base de datos y extraeremos los conjuntos de datos consolidados para el posterior análisis.</p>
+<h3>Actividad 1.1: Conteo general de registros por tabla</h3>
+<p>Verifica la cantidad de registros existentes en cada una de las 6 tablas (<code>especialidades</code>, <code>consultorios</code>, <code>medicos</code>, <code>pacientes</code>, <code>citas</code>, <code>historiales_clinicos</code>).</p>
+<p><strong>Qué hace la consulta.</strong> <code>COUNT(*)</code> cuenta todas las filas, incluidas aquellas con valores
+nulos en alguna columna. Las seis consultas devuelven un total por tabla y permiten
+dimensionar la extracción sin mostrar registros individuales.</p>
+<p><strong>Por qué se necesita.</strong> La unidad principal de extracción será la cita. Comparar su total
+con el resultado del JOIN permite detectar pérdidas o multiplicaciones de observaciones.
+El número de historiales puede ser distinto del número de citas: esto debe comprobarse,
+no interpretarse automáticamente como un error.</p>
+<details><summary>Ver código de la celda</summary><pre><code># Actividad 1.1 completada: conteos por tabla.
+# Escribe una consulta SQL que devuelva el nombre de la tabla y la cantidad de registros de cada una,
+# o ejecuta consultas individuales para almacenar un diccionario con los conteos.
+tablas = [&#x27;especialidades&#x27;, &#x27;consultorios&#x27;, &#x27;medicos&#x27;, &#x27;pacientes&#x27;, &#x27;citas&#x27;, &#x27;historiales_clinicos&#x27;]
+conteos = {}
+
+with engine.connect() as conn:
+    assert conn.execute(text(&quot;SELECT current_setting(&#x27;transaction_read_only&#x27;)&quot;)).scalar_one() == &#x27;on&#x27;
+    for tabla in tablas:
+        # Los identificadores provienen exclusivamente de la lista fija anterior.
+        query = text(f&#x27;SELECT COUNT(*) FROM public.{tabla}&#x27;)
+        conteos[tabla] = conn.execute(query).scalar_one()
+
+print(&#x27;Conteos por tabla:&#x27;, conteos)
+display(pd.DataFrame(conteos.items(), columns=[&#x27;tabla&#x27;, &#x27;registros&#x27;]))
+</code></pre></details>
+<h3>Estructura real y llaves: contraste con el diagrama</h3>
+<p>El diagrama muestra seis entidades. Consultamos <code>information_schema.columns</code> para conocer
+tipos y nulabilidad, y <code>pg_constraint</code> para leer las definiciones reales de las llaves
+primarias, foráneas y restricciones UNIQUE del esquema <code>public</code>. Estas consultas devuelven
+<strong>metadatos</strong>, no historias clínicas. Las reglas <code>ON DELETE</code> que puedan aparecer describen
+la estructura existente; aquí no se ejecuta ninguna eliminación.</p>
+<p>Una PK identifica una fila de forma única; una FK enlaza con otra tabla, pero puede permitir
+NULL. Una FK tampoco garantiza por sí sola que dos referencias independientes correspondan
+al mismo paciente ni que exista como máximo un historial por cita.</p>
+<p><strong>Llaves primarias verificadas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tabla</th>
+<th>PK</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>especialidades</td>
+<td>id_especialidad</td>
+</tr>
+<tr>
+<td>consultorios</td>
+<td>id_consultorio</td>
+</tr>
+<tr>
+<td>medicos</td>
+<td>id_medico</td>
+</tr>
+<tr>
+<td>pacientes</td>
+<td>id_paciente</td>
+</tr>
+<tr>
+<td>citas</td>
+<td>id_cita</td>
+</tr>
+<tr>
+<td>historiales_clinicos</td>
+<td>id_historial</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Llaves foráneas y relaciones principales verificadas</strong></p>
+<table>
+<thead>
+<tr>
+<th>FK en la tabla hija</th>
+<th>PK referenciada en la tabla padre</th>
+<th>Relación desde el padre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>medicos.id_especialidad</td>
+<td>especialidades.id_especialidad</td>
+<td>Una especialidad, varios médicos</td>
+</tr>
+<tr>
+<td>citas.id_paciente</td>
+<td>pacientes.id_paciente</td>
+<td>Un paciente, varias citas</td>
+</tr>
+<tr>
+<td>citas.id_medico</td>
+<td>medicos.id_medico</td>
+<td>Un médico, varias citas</td>
+</tr>
+<tr>
+<td>citas.id_consultorio</td>
+<td>consultorios.id_consultorio</td>
+<td>Un consultorio, varias citas</td>
+</tr>
+<tr>
+<td>historiales_clinicos.id_cita</td>
+<td>citas.id_cita</td>
+<td>Una cita, potencialmente varios historiales</td>
+</tr>
+<tr>
+<td>historiales_clinicos.id_paciente</td>
+<td>pacientes.id_paciente</td>
+<td>Un paciente, varios historiales</td>
+</tr>
+</tbody>
+</table>
+<p>Estas relaciones son 1 a 0..N desde el padre: una FK no obliga a que exista una fila hija.
+Las seis FK permiten NULL en el esquema; la auditoría de esta extracción encontró <strong>cero
+nulos en sus columnas y cero referencias huérfanas</strong>. La relación con historiales por cita
+solo presenta 0 o 1 historial en los datos actuales, sin garantía UNIQUE para datos futuros.</p>
+<details><summary>Ver código de la celda</summary><pre><code>sql_estructura = &quot;&quot;&quot;
+SELECT table_name AS tabla, column_name AS columna, data_type AS tipo,
+       is_nullable AS permite_nulo
+FROM information_schema.columns
+WHERE table_schema = &#x27;public&#x27;
+ORDER BY table_name, ordinal_position
+&quot;&quot;&quot;
+sql_llaves = &quot;&quot;&quot;
+SELECT conrelid::regclass::text AS tabla, conname AS restriccion,
+       CASE contype WHEN &#x27;p&#x27; THEN &#x27;PK&#x27; WHEN &#x27;f&#x27; THEN &#x27;FK&#x27; WHEN &#x27;u&#x27; THEN &#x27;UNIQUE&#x27; END AS tipo,
+       pg_get_constraintdef(oid) AS definicion, convalidated AS validada
+FROM pg_constraint
+WHERE connamespace = &#x27;public&#x27;::regnamespace AND contype IN (&#x27;p&#x27;, &#x27;f&#x27;, &#x27;u&#x27;)
+ORDER BY tabla, tipo, restriccion
+&quot;&quot;&quot;
+with engine.connect() as conn:
+    df_estructura = pd.read_sql(text(sql_estructura), conn)
+    df_llaves = pd.read_sql(text(sql_llaves), conn)
+assert set(df_estructura[&#x27;tabla&#x27;]) == set(tablas)
+assert (df_llaves[&#x27;tipo&#x27;] == &#x27;PK&#x27;).sum() == 6
+assert (df_llaves[&#x27;tipo&#x27;] == &#x27;FK&#x27;).sum() == 6
+display(df_llaves)
+display(df_estructura)</code></pre></details>
+<h3>Actividad 1.2: Extracción y consolidación de datos clínicos (JOIN)</h3>
+<p>Extrae un dataset analítico completo uniendo citas con pacientes, médicos, especialidades y sus respectivos historiales clínicos.</p>
+<p><strong>Qué devuelve el JOIN.</strong> Partimos de <code>citas</code>; unimos su paciente con <code>pacientes</code>, su médico
+con <code>medicos</code> y la especialidad del médico con <code>especialidades</code>. Los <code>INNER JOIN</code> requieren
+que esos enlaces existan. El <code>LEFT JOIN</code> agrega el historial por <code>id_cita</code> y conserva la cita
+aunque no tenga historial. Se usa la cita, no solamente el paciente, para no mezclar
+consultas distintas de una misma persona. <code>consultorios</code> se identifica y audita, pero no
+forma parte de la extracción solicitada por el profesor.</p>
+<p><strong>Grano del dataset.</strong> Buscamos una fila por cita; como <code>historiales_clinicos.id_cita</code> no tiene
+UNIQUE, debemos verificar que el JOIN no multiplique filas. También comprobaremos que el
+paciente del historial coincida con el de su cita. No se agregan <code>DISTINCT</code> ni filtros que
+oculten inconsistencias.</p>
+<p><strong>Relación con los tres problemas de ML.</strong> <code>estado_cita</code> será la variable objetivo de
+cancelación; <code>nivel_riesgo</code>, la de clasificación multiclase; <code>costo_total</code>, la de regresión.
+Los campos de agenda, paciente, profesional y signos vitales aportarán variables explicativas
+según cada problema. Disponer de una columna no significa que sea válida como predictor:
+habrá que respetar el momento de predicción, evitar fuga de información y separar pacientes
+entre entrenamiento y evaluación cuando corresponda. No se preparan ni entrenan modelos
+en esta fase. Nombres, documentos, teléfonos y correos no son predictores propuestos.</p>
+<details><summary>Ver código de la celda</summary><pre><code># Actividad 1.2 completada: extracción consolidada.
+# Completa la consulta SQL con los JOINs correspondientes para unir citas, pacientes, medicos, especialidades e historiales_clinicos
+query_master = &quot;&quot;&quot;
+SELECT 
+    c.id_cita,
+    c.fecha_hora,
+    c.dias_anticipacion,
+    c.es_telemedicina,
+    c.estado AS estado_cita,
+    c.tiempo_espera_min,
+    c.duracion_min,
+    c.costo_total,
+    p.id_paciente,
+    p.documento,
+    p.nombres AS nombres_paciente,
+    p.apellidos AS apellidos_paciente,
+    p.fecha_nacimiento,
+    p.genero,
+    p.estrato,
+    p.imc,
+    p.hipertension,
+    p.diabetes,
+    p.telefono AS telefono_paciente,
+    p.email AS email_paciente,
+    m.id_medico,
+    m.anios_experiencia,
+    e.id_especialidad,
+    e.nombre AS especialidad,
+    e.tarifa_base,
+    h.id_historial,
+    h.presion_sistolica,
+    h.presion_diastolica,
+    h.nivel_glucosa,
+    h.nivel_riesgo,
+    h.diagnostico
+FROM public.citas c
+JOIN public.pacientes p ON p.id_paciente = c.id_paciente
+JOIN public.medicos m ON m.id_medico = c.id_medico
+JOIN public.especialidades e ON e.id_especialidad = m.id_especialidad
+LEFT JOIN public.historiales_clinicos h ON h.id_cita = c.id_cita
+&quot;&quot;&quot;
+
+# Se extrae en memoria, sin imprimir datos personales ni registros clínicos.
+with engine.connect() as conn:
+    df_raw = pd.read_sql(text(query_master), con=conn)
+print(f&#x27;Dimensiones del dataset extraído: {df_raw.shape}&#x27;)
+print(&#x27;Columnas disponibles:&#x27;, &#x27;, &#x27;.join(df_raw.columns))
+# No usar df_raw.head(): el SELECT original contiene datos personales.
+</code></pre></details>
+<h3>Validación de la extracción y de la integridad de las relaciones</h3>
+<p>Las consultas siguientes son exclusivamente SELECT y muestran conteos:</p>
+<ul>
+<li>Para cada PK, comparamos total de filas, valores distintos y nulos.</li>
+<li>Para cada FK, <code>LEFT JOIN</code> y <code>COUNT(*) FILTER (...)</code> distinguen referencias nulas de
+  referencias no nulas sin padre. Un nulo permitido no equivale a una referencia huérfana.</li>
+<li><code>NOT EXISTS</code> identifica citas que los INNER JOIN excluirían y citas sin historial.</li>
+<li>Agrupar historiales por <code>id_cita</code> permite detectar multiplicidad; una consulta adicional
+  compara el paciente de cada historial con el paciente de su cita, usando
+  <code>IS DISTINCT FROM</code> para tratar los nulos explícitamente.</li>
+<li>Sobre <code>df_raw</code> se informan dimensiones, unicidad de cita y nulos de los identificadores
+  y de las tres variables objetivo. Esto valida la extracción; la inspección detallada
+  de categorías, distribuciones, outliers y demás columnas queda para la Fase 2.</li>
+</ul>
+<p>Las aserciones comprueban las propiedades estructurales esperadas. Los nulos de objetivos
+se documentan: no se imputan, eliminan ni corrigen en esta fase.</p>
+<details><summary>Ver código de la celda</summary><pre><code>llaves_primarias = {
+    &#x27;especialidades&#x27;: &#x27;id_especialidad&#x27;, &#x27;consultorios&#x27;: &#x27;id_consultorio&#x27;,
+    &#x27;medicos&#x27;: &#x27;id_medico&#x27;, &#x27;pacientes&#x27;: &#x27;id_paciente&#x27;,
+    &#x27;citas&#x27;: &#x27;id_cita&#x27;, &#x27;historiales_clinicos&#x27;: &#x27;id_historial&#x27;,
+}
+relaciones = [
+    (&#x27;medicos&#x27;, &#x27;id_especialidad&#x27;, &#x27;especialidades&#x27;, &#x27;id_especialidad&#x27;),
+    (&#x27;citas&#x27;, &#x27;id_paciente&#x27;, &#x27;pacientes&#x27;, &#x27;id_paciente&#x27;),
+    (&#x27;citas&#x27;, &#x27;id_medico&#x27;, &#x27;medicos&#x27;, &#x27;id_medico&#x27;),
+    (&#x27;citas&#x27;, &#x27;id_consultorio&#x27;, &#x27;consultorios&#x27;, &#x27;id_consultorio&#x27;),
+    (&#x27;historiales_clinicos&#x27;, &#x27;id_cita&#x27;, &#x27;citas&#x27;, &#x27;id_cita&#x27;),
+    (&#x27;historiales_clinicos&#x27;, &#x27;id_paciente&#x27;, &#x27;pacientes&#x27;, &#x27;id_paciente&#x27;),
+]
+auditoria_pk, auditoria_fk = [], []
+consultas_integridad = []
+with engine.connect() as conn:
+    for tabla, pk in llaves_primarias.items():
+        sql = f&quot;&quot;&quot;SELECT COUNT(*) AS filas, COUNT(DISTINCT {pk}) AS claves_distintas,
+                 COUNT(*) FILTER (WHERE {pk} IS NULL) AS nulos FROM public.{tabla}&quot;&quot;&quot;
+        consultas_integridad.append(sql)
+        auditoria_pk.append({&#x27;tabla&#x27;: tabla, **dict(conn.execute(text(sql)).mappings().one())})
+    for hija, fk, padre, pk in relaciones:
+        sql = f&quot;&quot;&quot;SELECT COUNT(*) AS filas_hijas,
+                   COUNT(*) FILTER (WHERE h.{fk} IS NULL) AS fk_nulas,
+                   COUNT(*) FILTER (WHERE h.{fk} IS NOT NULL AND p.{pk} IS NULL) AS huerfanas
+                 FROM public.{hija} h LEFT JOIN public.{padre} p ON p.{pk} = h.{fk}&quot;&quot;&quot;
+        consultas_integridad.append(sql)
+        auditoria_fk.append({&#x27;relacion&#x27;: f&#x27;{hija}.{fk} -&gt; {padre}.{pk}&#x27;,
+                             **dict(conn.execute(text(sql)).mappings().one())})
+
+    sql_cobertura = &quot;&quot;&quot;
+    SELECT COUNT(*) AS total_citas,
+      COUNT(*) FILTER (WHERE NOT EXISTS
+        (SELECT 1 FROM public.pacientes p WHERE p.id_paciente=c.id_paciente)) AS sin_paciente,
+      COUNT(*) FILTER (WHERE NOT EXISTS
+        (SELECT 1 FROM public.medicos m WHERE m.id_medico=c.id_medico)) AS sin_medico,
+      COUNT(*) FILTER (WHERE NOT EXISTS
+        (SELECT 1 FROM public.medicos m JOIN public.especialidades e
+         ON e.id_especialidad=m.id_especialidad WHERE m.id_medico=c.id_medico)) AS sin_especialidad,
+      COUNT(*) FILTER (WHERE NOT EXISTS
+        (SELECT 1 FROM public.historiales_clinicos h WHERE h.id_cita=c.id_cita)) AS sin_historial
+    FROM public.citas c
+    &quot;&quot;&quot;
+    sql_multiplicidad = &quot;&quot;&quot;
+    SELECT COUNT(*) FILTER (WHERE n&gt;1) AS citas_con_varios_historiales,
+           COALESCE(MAX(n),0) AS max_historiales_por_cita
+    FROM (SELECT id_cita, COUNT(*) AS n FROM public.historiales_clinicos
+          WHERE id_cita IS NOT NULL GROUP BY id_cita) x
+    &quot;&quot;&quot;
+    sql_coherencia = &quot;&quot;&quot;
+    SELECT COUNT(*) FILTER (WHERE h.id_paciente IS DISTINCT FROM c.id_paciente)
+           AS historiales_con_paciente_inconsistente
+    FROM public.historiales_clinicos h JOIN public.citas c ON c.id_cita=h.id_cita
+    &quot;&quot;&quot;
+    cobertura = dict(conn.execute(text(sql_cobertura)).mappings().one())
+    multiplicidad = dict(conn.execute(text(sql_multiplicidad)).mappings().one())
+    coherencia = dict(conn.execute(text(sql_coherencia)).mappings().one())
+
+df_auditoria_pk = pd.DataFrame(auditoria_pk)
+df_auditoria_fk = pd.DataFrame(auditoria_fk)
+columnas_control = [&#x27;id_cita&#x27;, &#x27;id_paciente&#x27;, &#x27;id_medico&#x27;, &#x27;id_especialidad&#x27;,
+                    &#x27;id_historial&#x27;, &#x27;estado_cita&#x27;, &#x27;nivel_riesgo&#x27;, &#x27;costo_total&#x27;]
+resumen_nulos = df_raw[columnas_control].isna().sum().rename(&#x27;nulos&#x27;).to_frame()
+resumen_nulos[&#x27;porcentaje&#x27;] = (100 * resumen_nulos[&#x27;nulos&#x27;] / len(df_raw)).round(2)
+validacion_extraccion = {
+    &#x27;filas&#x27;: len(df_raw), &#x27;columnas&#x27;: len(df_raw.columns),
+    &#x27;citas_unicas&#x27;: int(df_raw[&#x27;id_cita&#x27;].nunique()),
+    &#x27;filas_adicionales_por_id_cita&#x27;: int(df_raw[&#x27;id_cita&#x27;].duplicated().sum()),
+}
+display(df_auditoria_pk)
+display(df_auditoria_fk)
+print(&#x27;Cobertura:&#x27;, cobertura)
+print(&#x27;Multiplicidad:&#x27;, multiplicidad)
+print(&#x27;Coherencia paciente-cita-historial:&#x27;, coherencia)
+print(&#x27;Extracción:&#x27;, validacion_extraccion)
+display(resumen_nulos)
+
+assert (df_auditoria_pk[&#x27;filas&#x27;] == df_auditoria_pk[&#x27;claves_distintas&#x27;]).all()
+assert df_auditoria_pk[&#x27;nulos&#x27;].sum() == 0
+assert df_auditoria_fk[&#x27;huerfanas&#x27;].sum() == 0
+assert df_llaves[&#x27;validada&#x27;].all()
+assert cobertura[&#x27;sin_paciente&#x27;] == cobertura[&#x27;sin_medico&#x27;] == cobertura[&#x27;sin_especialidad&#x27;] == 0
+assert multiplicidad[&#x27;citas_con_varios_historiales&#x27;] == 0
+assert coherencia[&#x27;historiales_con_paciente_inconsistente&#x27;] == 0
+assert len(df_raw) == conteos[&#x27;citas&#x27;] == df_raw[&#x27;id_cita&#x27;].nunique()
+assert int(df_raw[&#x27;id_historial&#x27;].isna().sum()) == cobertura[&#x27;sin_historial&#x27;]
+print(&#x27;Validación estructural de Fase 1: todas las aserciones superadas.&#x27;)</code></pre></details>
+<h3>Resultados y conclusiones de la Fase 1 — 27 de noviembre de 2026</h3>
+<p>Las actividades <strong>1.1 y 1.2 quedaron ejecutadas y validadas</strong>. Los conteos observados son:
+20 especialidades, 30 consultorios, 50 médicos, 500 pacientes, 1.000 citas y 900 historiales.
+El dataset consolidado tiene <strong>1,000 filas y 31 columnas</strong>,
+con <strong>1,000 citas únicas</strong>, sin filas adicionales por cita.</p>
+<p>Las seis PK y las seis FK coinciden con el diagrama. Las PK no tienen duplicados ni nulos;
+las FK están validadas por PostgreSQL y la auditoría no detectó referencias huérfanas.
+Las seis FK tienen cero valores nulos en las tablas fuente. En el dataset consolidado,
+<code>id_historial</code> y <code>nivel_riesgo</code> presentan <strong>100 nulos (10 %)</strong>; <code>estado_cita</code> presenta
+<strong>50 nulos (5 %)</strong> y <code>costo_total</code> no presenta nulos. Los identificadores de cita, paciente,
+médico y especialidad tampoco tienen nulos. La nulabilidad del esquema no significa que
+todas las columnas tengan nulos en los datos.</p>
+<p>Los INNER JOIN no excluyeron citas por falta de paciente, médico o especialidad.
+Hay <strong>100 citas sin historial</strong>: el LEFT JOIN las conserva y los campos
+de historial quedan nulos. No se detectaron varias historias por cita ni pacientes de
+historial inconsistentes con el paciente de la cita. La relación cita-historial se observa
+como 1 a 0/1 en estos datos, aunque el esquema permite 1 a muchos al no haber UNIQUE sobre
+<code>historiales_clinicos.id_cita</code>; no debe asumirse que esta propiedad se mantenga en el futuro.</p>
+<p><strong>Implicación académica.</strong> La tabla de citas permite estudiar cancelación y costos; la
+información clínica se incorpora cuando existe. Una cita sin historial no tiene una etiqueta
+de riesgo observada: no corresponde inventarla ni interpretarla como riesgo bajo.
+Los nulos y la calidad de las tres variables objetivo deben evaluarse antes de preparar
+las muestras de entrenamiento. La integridad relacional correcta no garantiza categorías
+limpias, valores clínicos plausibles ni ausencia de sesgos.</p>
+<p><strong>Alcance y limitaciones.</strong> No hubo errores bloqueantes en la ejecución del notebook. Las
+consultas se hicieron sobre la base accesible en ese momento, mediante conexiones separadas;
+no constituyen una instantánea transaccional única si la base cambia concurrentemente.
+No se publican registros individuales ni se guardan datasets. Las celdas de fases 2–5 se
+conservan tal como estaban, incluidos sus contadores y salidas de origen; no se ejecutaron
+en esta sesión. El kernel de validación se cierra: para continuar en otro kernel, vuelve
+a ejecutar la conexión y las celdas de Fase 1 para reconstruir <code>df_raw</code> en memoria.</p>
+<p><strong>Lo que exige exactamente la Fase 2 (pendiente).</strong> Actividad 2.1: inspeccionar valores únicos
+y frecuencias de <code>especialidad</code>, <code>genero</code>, <code>estado_cita</code> y <code>diagnostico</code>. Actividad 2.2:
+obtener estadísticas descriptivas de <code>imc</code>, <code>tiempo_espera_min</code>, <code>costo_total</code> y <code>duracion_min</code>,
+contar nulos de todas las columnas e identificar fechas de nacimiento posteriores a
+<code>2026-01-01</code> o anteriores a <code>1900-01-01</code>, además de los valores atípicos que indica el profesor
+(por ejemplo, IMC negativo o mayor de 90 y esperas negativas). Esa fecha fija se conserva
+como criterio del ejercicio original, sin sustituirla por la fecha de hoy. No se inicia
+la limpieza: corresponde a la Fase 3. Para categorías de diagnóstico se usarán resúmenes
+agregados, sin exponer texto clínico individual.</p>
+<hr />
+<h2>FASE 2: Exploración de Datos (EDA) y Diagnóstico de Datos Sucios</h2>
+<p>En esta fase analizaremos la calidad de los datos, identificando inconsistencias intencionales inyectadas en la base de datos.</p>
+<h3>Actividad 2.1: Detección de inconsistencias categóricas y de texto</h3>
+<p>Inspecciona los valores únicos de <code>especialidad</code>, <code>genero</code>, <code>estado_cita</code> y <code>diagnostico</code>.</p>
+<details><summary>Ver código de la celda</summary><pre><code># TODO: ESTUDIANTE
+# Muestra los valores únicos y frecuencias de las siguientes columnas para identificar datos sucios:
+# - df_raw[&#x27;estado_cita&#x27;].value_counts(dropna=False)
+# - df_raw[&#x27;genero&#x27;].value_counts(dropna=False)
+# - df_raw[&#x27;especialidad&#x27;].unique()
+# - df_raw[&#x27;diagnostico&#x27;].value_counts(dropna=False).head(10)
+
+# Escribe tu código aquí:
+</code></pre></details>
+<h3>Actividad 2.2: Detección de valores atípicos (Outliers) y Nulos en variables numéricas</h3>
+<p>Identifica valores anómalos (por ejemplo: IMC negativo o &gt; 90, tiempos de espera negativos, fechas de nacimiento en el futuro &gt; 2026 o anteriores a 1900).</p>
+<details><summary>Ver código de la celda</summary><pre><code># TODO: ESTUDIANTE
+# 1. Calcula estadísticas descriptivas con .describe() sobre variables numéricas: imc, tiempo_espera_min, costo_total, duracion_min
+# 2. Revisa el conteo de nulos por columna con df_raw.isnull().sum()
+# 3. Identifica cuántos pacientes tienen fechas de nacimiento &gt; &#x27;2026-01-01&#x27; o &lt; &#x27;1900-01-01&#x27;
+
+# Escribe tu código aquí:
+</code></pre></details>
+<hr />
+<h2>FASE 3: Limpieza y Transformación (ETL)</h2>
+<p>Construiremos una pipeline de limpieza para preparar datasets limpios y transformados listos para Machine Learning.</p>
+<h3>Actividad 3.1: Normalización de texto y corrección de categorías</h3>
+<ul>
+<li>Limpiar espacios en blanco (<code>strip()</code>) y estandarizar mayúsculas/minúsculas.</li>
+<li>Unificar <code>genero</code>: <code>'M'</code> y <code>'masculino'</code> a <code>'M'</code>, <code>'F'</code> y <code>'femenino'</code> a <code>'F'</code>.</li>
+<li>Corregir <code>estado_cita</code>: <code>'Canselada'</code> a <code>'Cancelada'</code>, unificar minúsculas/mayúsculas y descartar o imputar registros inválidos.</li>
+</ul>
+<details><summary>Ver código de la celda</summary><pre><code># TODO: ESTUDIANTE
+# Implementa la función de limpieza de texto y categorías
+def limpiar_categorias(df):
+    df_clean = df.copy()
+    
+    # 1. Limpieza de especialidad (strip y título)
+    # df_clean[&#x27;especialidad&#x27;] = ...
+    
+    # 2. Estandarización de género
+    # Mapear a &#x27;M&#x27; o &#x27;F&#x27;
+    
+    # 3. Limpieza de estado de cita
+    # Mapear &#x27;Canselada&#x27; -&gt; &#x27;Cancelada&#x27;, &#x27;completada&#x27; -&gt; &#x27;Completada&#x27;, etc.
+    
+    return df_clean
+
+# df_limpio = limpiar_categorias(df_raw)</code></pre></details>
+<h3>Actividad 3.2: Tratamiento de Outliers, Nulos y Fechas</h3>
+<ul>
+<li>Filtrar o imputar IMC que estén fuera del rango biológico razonable (10 a 60).</li>
+<li>Imputar o corregir <code>tiempo_espera_min</code> negativos o extremos con la mediana.</li>
+<li>Calcular la variable calculada <code>edad</code> a partir de <code>fecha_nacimiento</code> y filtrar edades absurdas (&lt; 0 o &gt; 120).</li>
+</ul>
+<details><summary>Ver código de la celda</summary><pre><code># TODO: ESTUDIANTE
+# Completa la función para corregir outliers y crear la variable edad:
+def limpiar_outliers_y_fechas(df):
+    df_clean = df.copy()
+    
+    # 1. Convertir fecha_nacimiento y fecha_hora a datetime
+    # df_clean[&#x27;fecha_nacimiento&#x27;] = pd.to_datetime(df_clean[&#x27;fecha_nacimiento&#x27;], errors=&#x27;coerce&#x27;)
+    # df_clean[&#x27;fecha_hora&#x27;] = pd.to_datetime(df_clean[&#x27;fecha_hora&#x27;], errors=&#x27;coerce&#x27;)
+    
+    # 2. Calcular edad en años
+    # df_clean[&#x27;edad&#x27;] = ...
+    
+    # 3. Filtrar edades no válidas (entre 0 y 110 años)
+    
+    # 4. Tratar IMC: corregir o imputar valores &lt; 12 o &gt; 60 con la mediana
+    
+    # 5. Tratar tiempo_espera_min: si es negativo o nulo, reemplazar por la mediana
+    
+    # 6. Extraer hora de la cita para ML (df_clean[&#x27;hora_cita&#x27;] = df_clean[&#x27;fecha_hora&#x27;].dt.hour)
+    
+    return df_clean
+
+# df_limpio = limpiar_outliers_y_fechas(df_limpio)</code></pre></details>
+<hr />
+<h2>FASE 4: Entrenamiento de Modelos de Machine Learning</h2>
+<p>Entrenaremos 3 modelos clave para la gestión hospitalaria:</p>
+<h3>Modelo 1: Clasificación Binaria - Predicción de Cancelación de Citas</h3>
+<p><strong>Objetivo:</strong> Predecir si una cita será <code>Completada</code> (0) o <code>Cancelada</code> (1) antes de que ocurra.
+- Variables explicativas sugeridas: <code>dias_anticipacion</code>, <code>es_telemedicina</code>, <code>hora_cita</code>, <code>edad</code>, <code>estrato</code>.</p>
+<details><summary>Ver código de la celda</summary><pre><code>from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score
+
+# TODO: ESTUDIANTE
+# 1. Filtrar registros donde estado_cita esté en [&#x27;Completada&#x27;, &#x27;Cancelada&#x27;]
+# 2. Crear variable objetivo binaria: y = (estado == &#x27;Cancelada&#x27;).astype(int)
+# 3. Seleccionar variables X y aplicar codificación si corresponde
+# 4. Dividir en train/test (80/20) con stratify=y
+# 5. Entrenar RandomForestClassifier o LogisticRegression
+# 6. Evaluar con classification_report y roc_auc_score
+
+# X = ...
+# y = ...
+# X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+# modelo_citas = RandomForestClassifier(random_state=42)
+# modelo_citas.fit(X_train, y_train)
+# y_pred = modelo_citas.predict(X_test)
+# print(classification_report(y_test, y_pred))</code></pre></details>
+<h3>Modelo 2: Clasificación Multiclase - Estratificación del Nivel de Riesgo</h3>
+<p><strong>Objetivo:</strong> Clasificar el nivel de riesgo clínico del paciente en <code>Bajo</code>, <code>Medio</code> o <code>Alto</code>.
+- Variables explicativas sugeridas: <code>edad</code>, <code>imc</code>, <code>hipertension</code>, <code>diabetes</code>, <code>presion_sistolica</code>, <code>nivel_glucosa</code>.</p>
+<details><summary>Ver código de la celda</summary><pre><code>from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.metrics import accuracy_score
+
+# TODO: ESTUDIANTE
+# 1. Filtrar los registros que tengan historial clínico (nivel_riesgo no nulo)
+# 2. Definir variables predictoras: X_riesgo = [&#x27;edad&#x27;, &#x27;imc&#x27;, &#x27;hipertension&#x27;, &#x27;diabetes&#x27;, &#x27;presion_sistolica&#x27;, &#x27;nivel_glucosa&#x27;]
+# 3. Definir y_riesgo = df_riesgo[&#x27;nivel_riesgo&#x27;]
+# 4. Dividir en conjunto de entrenamiento y prueba
+# 5. Entrenar un modelo de clasificación multiclase (GradientBoostingClassifier o RandomForestClassifier)
+# 6. Mostrar matriz de confusión y reporte de métricas
+
+# Escribe tu código aquí:
+</code></pre></details>
+<h3>Modelo 3: Regresión - Estimación del Costo Total de la Consulta Médica</h3>
+<p><strong>Objetivo:</strong> Predecir <code>costo_total</code> en función de las características de la cita y del profesional.
+- Variables predictoras sugeridas: <code>tarifa_base</code>, <code>duracion_min</code>, <code>anios_experiencia</code>, <code>estrato</code>, <code>es_telemedicina</code>.</p>
+<details><summary>Ver código de la celda</summary><pre><code>from sklearn.linear_model import Ridge
+from sklearn.metrics import mean_squared_error, r2_score, mean_absolute_error
+
+# TODO: ESTUDIANTE
+# 1. Filtrar registros donde costo_total &gt; 0 (eliminar outliers erróneos)
+# 2. Definir X_costo y y_costo = df_costo[&#x27;costo_total&#x27;]
+# 3. Separar en train y test (80/20)
+# 4. Ajustar modelo de regresión (Ridge, RandomForestRegressor o LinearRegression)
+# 5. Imprimir R^2, RMSE y MAE
+
+# Escribe tu código aquí:
+</code></pre></details>
+<hr />
+<h2>FASE 5: Despliegue en Aplicación Web con Streamlit</h2>
+<p>A continuación, crearemos un script independiente <code>app.py</code> que cargue la conexión o los modelos y permita a los usuarios interactuar con predicciones en tiempo real mediante una interfaz gráfica en Streamlit.</p>
+<h3>Actividad 5.1: Exportar modelos entrenados con Joblib / Pickle</h3>
+<p>Guarda los modelos entrenados para que la aplicación Streamlit los pueda cargar rápidamente.</p>
+<details><summary>Ver código de la celda</summary><pre><code>import joblib
+
+# TODO: ESTUDIANTE
+# Guarda tus modelos entrenados en archivos .joblib:
+# joblib.dump(modelo_citas, &#x27;modelo_citas.joblib&#x27;)
+# joblib.dump(modelo_riesgo, &#x27;modelo_riesgo.joblib&#x27;)
+# joblib.dump(modelo_costo, &#x27;modelo_costo.joblib&#x27;)
+print(&quot;Celdas preparadas para guardar modelos con joblib.&quot;)</code></pre></details>
+<h3>Actividad 5.2: Generación del código de la aplicación <code>app.py</code></h3>
+<p>La siguiente celda escribe la plantilla de la aplicación interactiva <code>app.py</code> en la raíz del proyecto para que los estudiantes agreguen widgets interactivos (sliders, selectboxes, botones de predicción).</p>
+<details><summary>Ver código de la celda</summary><pre><code># Configuración y aplicación se implementan en módulos externos seguros.
+</code></pre></details>
+<h3>Actividad 5.3: Instrucciones de Puesta en Marcha en la Terminal Nativa</h3>
+<p>Sigue atentamente esta guía paso a paso para ejecutar la aplicación web interactiva de Streamlit desde la terminal de tu computador:</p>
+<h4>1. Verificación previa de archivos</h4>
+<p>Antes de iniciar el servidor, asegúrate de haber ejecutado con éxito las celdas de las Actividades 5.1 y 5.2. Verifica que en la carpeta de tu proyecto existan los siguientes archivos generados:
+- <code>app.py</code>
+- <code>modelo_citas.joblib</code>
+- <code>modelo_riesgo.joblib</code>
+- <code>modelo_costo.joblib</code></p>
+<h4>2. Abrir la terminal de tu PC en la carpeta del proyecto</h4>
+<ul>
+<li><strong>Windows (método rápido recomendado):</strong> Abre la carpeta del proyecto en el Explorador de archivos de Windows, haz clic sobre la barra de direcciones superior (donde se muestra la ruta de la carpeta), escribe <code>cmd</code> y presiona <strong>Enter</strong>. Se abrirá una ventana de símbolo del sistema ubicada exactamente en la carpeta del proyecto.</li>
+<li><strong>Mac / Linux:</strong> Abre la aplicación <strong>Terminal</strong> y desplázate hasta la carpeta del proyecto utilizando el comando <code>cd</code>, por ejemplo:
+  <code>bash
+  cd /ruta/a/tu/carpeta/Proyecto_Salud_IA</code></li>
+</ul>
+<h4>3. Activar el entorno virtual (<code>.venv</code>)</h4>
+<p>Ejecuta el comando correspondiente a tu sistema operativo:
+- <strong>En Windows (Símbolo del sistema / CMD):</strong>
+  <code>cmd
+  .venv\Scripts\activate</code>
+- <strong>En Mac / Linux:</strong>
+  <code>bash
+  source .venv/bin/activate</code></p>
+<blockquote>
+<p><strong>Verificación:</strong> Comprueba que al inicio de la línea de comandos aparezca el prefijo <code>(.venv)</code>, lo que indica que el entorno virtual está activo y cuenta con todas las librerías necesarias.</p>
+</blockquote>
+<h4>4. Ejecutar la aplicación web con Streamlit</h4>
+<p>Una vez activado el entorno, escribe el siguiente comando y presiona <strong>Enter</strong>:</p>
+<pre><code class="language-bash">streamlit run app.py
+</code></pre>
+<ul>
+<li><strong>Primera ejecución (correo electrónico):</strong> Si Streamlit te solicita ingresar un email (<code>Email:</code>), simplemente <strong>presiona Enter en blanco</strong> para omitirlo.</li>
+<li><strong>Visualización en el navegador:</strong> Se abrirá automáticamente tu navegador web predeterminado en la dirección <code>http://localhost:8501</code>. Mantén la ventana de la terminal abierta mientras utilices la plataforma.</li>
+<li><strong>Detener el servidor:</strong> Cuando desees cerrar la aplicación, regresa a la ventana de la terminal y presiona <strong><code>Ctrl + C</code></strong> para apagar el servidor de Streamlit.</li>
+</ul></main></body></html>
