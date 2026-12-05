@@ -52,9 +52,6 @@ def main():
         flow.append(KeepTogether([Paragraph(numero+'  '+titulo,styles['LinkTitle']),
             Paragraph(descripcion,styles['Info']),
             Paragraph(f'<link href="{url}" color="#2a6256"><u>{url}</u></link>',styles['URL'])]))
-    flow.extend([Spacer(1,5),Paragraph('Alcance y reproducibilidad',styles['LinkTitle']),
-          Paragraph('Desarrollo sobre ecommerce_taller: 300 clientes, 1.500 órdenes y 80 productos. Se incluyen notebooks, consultas, métricas, artefactos y aplicaciones de los talleres individuales. Las carpetas grupales están reservadas, sin desarrollo del proyecto grupal.',styles['Info']),
-          Paragraph('Las credenciales y la instantánea original permanecen locales y excluidas de Git. Los notebooks registran fecha de extracción y huella SHA-256. Fuente de los enunciados: repositorio jaen121/taller-nosql-ecommerce.',styles['Info'])])
     doc.build(flow,onFirstPage=footer,onLaterPages=footer)
     reader=PdfReader(output)
     urls=set()
