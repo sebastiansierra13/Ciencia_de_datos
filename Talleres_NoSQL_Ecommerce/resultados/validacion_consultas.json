@@ -78,10 +78,10 @@
   },
   {
     "consulta": 12,
-    "titulo": "Tres productos y pago con tarjeta",
+    "titulo": "Tres productos distintos y pago con tarjeta",
     "estado": "correcta",
-    "filas_resultado": 44,
-    "segundos": 0.096
+    "filas_resultado": 40,
+    "segundos": 1.098
   },
   {
     "consulta": 13,

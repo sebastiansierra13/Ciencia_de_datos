@@ -54,7 +54,9 @@ add(11, 'Órdenes del primer trimestre de 2026', 'ordenes', pipeline=[FECHA,
     {'$match': {'$expr': {'$and': [{'$gte': ['$fecha', {'$dateFromString': {'dateString': '2026-01-01T00:00:00Z'}}]},
                                  {'$lt': ['$fecha', {'$dateFromString': {'dateString': '2026-04-01T00:00:00Z'}}]}]}}},
     {'$count': 'total_ordenes'}])
-add(12, 'Tres productos y pago con tarjeta', 'ordenes', 'find', filtro={'items': {'$size': 3}, 'metodo_pago': 'Tarjeta'})
+add(12, 'Tres productos distintos y pago con tarjeta', 'ordenes', 'find', filtro={
+    'items': {'$size': 3}, 'metodo_pago': 'Tarjeta',
+    '$expr': {'$eq': [{'$size': {'$setUnion': ['$items.id_producto', []]}}, 3]}})
 add(13, 'Un ítem con al menos cinco unidades y precio superior a cien', 'ordenes', 'find',
     filtro={'items': {'$elemMatch': {'cantidad': {'$gte': 5}, 'precio_unit': {'$gt': 100}}}})
 add(14, 'Ventas por canal y estado', 'ordenes', pipeline=[MONTO,

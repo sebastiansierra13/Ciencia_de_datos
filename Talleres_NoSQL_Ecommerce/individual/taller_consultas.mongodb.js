@@ -176,13 +176,26 @@ db.ordenes.aggregate([
 ], {maxTimeMS:120000, allowDiskUse:false}).toArray()
 );
 
-// Consulta 12: Tres productos y pago con tarjeta
+// Consulta 12: Tres productos distintos y pago con tarjeta
 consultas[12] = () => (
 db.ordenes.find({
   "items": {
     "$size": 3
   },
-  "metodo_pago": "Tarjeta"
+  "metodo_pago": "Tarjeta",
+  "$expr": {
+    "$eq": [
+      {
+        "$size": {
+          "$setUnion": [
+            "$items.id_producto",
+            []
+          ]
+        }
+      },
+      3
+    ]
+  }
 }, {}).toArray()
 );
 
