@@ -1,0 +1,8 @@
+{
+  "Taller_nosql": "ejecutado sin errores; HTML presente",
+  "Taller_ML_no_supervisado": "ejecutado sin errores; HTML presente",
+  "imputacion_y_categoria_nueva": "inferencia válida con probabilidades finitas",
+  "pipeline_no_supervisado": "inferencia válida con monto ausente",
+  "app_supervisado.py": "tres formularios sintéticos ejecutados con resultado y sin excepciones",
+  "dss_no_supervisado.py": "tres formularios sintéticos ejecutados con resultado y sin excepciones"
+}

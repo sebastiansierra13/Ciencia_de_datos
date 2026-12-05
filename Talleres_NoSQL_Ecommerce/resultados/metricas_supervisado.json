@@ -1,0 +1,83 @@
+{
+  "modelo_elegido": "RandomForest",
+  "criterio": "F1 macro de validación agrupada de 3 folds",
+  "prueba": {
+    "accuracy": 0.28523489932885904,
+    "f1_macro": 0.28430769047235593,
+    "f1_ponderado": 0.28490970528430265
+  },
+  "linea_base": {
+    "accuracy": 0.33557046979865773,
+    "f1_macro": 0.1675041876046901,
+    "f1_ponderado": 0.16862837678324508
+  },
+  "entrenamiento": 1202,
+  "prueba_n": 298,
+  "clientes_entrenamiento": 237,
+  "clientes_prueba": 62,
+  "clientes_compartidos": 0,
+  "variables": [
+    "total_orden",
+    "cantidad_items",
+    "mes_orden",
+    "canal_venta",
+    "metodo_pago"
+  ],
+  "clases": [
+    "Cancelada",
+    "Devuelta",
+    "Entregada"
+  ],
+  "semilla": 42,
+  "matriz_confusion": [
+    [
+      23,
+      45,
+      29
+    ],
+    [
+      35,
+      27,
+      38
+    ],
+    [
+      33,
+      33,
+      35
+    ]
+  ],
+  "reporte": {
+    "Cancelada": {
+      "precision": 0.25274725274725274,
+      "recall": 0.23711340206185566,
+      "f1-score": 0.24468085106382978,
+      "support": 97.0
+    },
+    "Devuelta": {
+      "precision": 0.2571428571428571,
+      "recall": 0.27,
+      "f1-score": 0.2634146341463415,
+      "support": 100.0
+    },
+    "Entregada": {
+      "precision": 0.3431372549019608,
+      "recall": 0.3465346534653465,
+      "f1-score": 0.3448275862068966,
+      "support": 101.0
+    },
+    "accuracy": 0.28523489932885904,
+    "macro avg": {
+      "precision": 0.2843424549306902,
+      "recall": 0.28454935184240077,
+      "f1-score": 0.28430769047235593,
+      "support": 298.0
+    },
+    "weighted avg": {
+      "precision": 0.28485782542237337,
+      "recall": 0.28523489932885904,
+      "f1-score": 0.28490970528430265,
+      "support": 298.0
+    }
+  },
+  "sha256_fuente": "79e3b446c87b4349e0e6369eecea8584a1f1e0a709e84c4f8380ec031fa9fb24"
+}

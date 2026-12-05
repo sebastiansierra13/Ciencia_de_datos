@@ -1,0 +1,16 @@
+pymongo
+dnspython
+pandas
+numpy
+scikit-learn
+joblib
+matplotlib
+seaborn
+nbformat
+nbconvert
+nbclient
+ipykernel
+python-dotenv
+streamlit
+reportlab
+pypdf

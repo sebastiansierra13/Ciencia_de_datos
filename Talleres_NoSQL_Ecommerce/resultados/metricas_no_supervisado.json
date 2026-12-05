@@ -1,0 +1,69 @@
+{
+  "k_final": 4,
+  "k_maxima_silueta": 2,
+  "silueta_k4": 0.2544013894724915,
+  "contamination_configurada": 0.05,
+  "anomalias": 75,
+  "ordenes": 1500,
+  "pca_varianza": [
+    0.5246443110871156,
+    0.23067511057878023
+  ],
+  "semilla": 42,
+  "variables": [
+    "total_orden",
+    "tiempo_entrega_dias",
+    "cantidad_items",
+    "mes_orden",
+    "tiene_resena"
+  ],
+  "perfiles": [
+    {
+      "Cluster": 0,
+      "ordenes": 536,
+      "monto_promedio": 2414.3111473880595,
+      "entrega_dias": 24.138059701492537,
+      "lineas": 1.9235074626865671,
+      "mes_promedio": 6.585820895522388,
+      "tasa_resena": 0.0,
+      "tasa_anomalia": 0.0018656716417910447
+    },
+    {
+      "Cluster": 1,
+      "ordenes": 265,
+      "monto_promedio": 2123.15520754717,
+      "entrega_dias": 90.24528301886792,
+      "lineas": 1.7207547169811321,
+      "mes_promedio": 6.290566037735849,
+      "tasa_resena": 0.0,
+      "tasa_anomalia": 0.06037735849056604
+    },
+    {
+      "Cluster": 2,
+      "ordenes": 418,
+      "monto_promedio": 6404.226794258373,
+      "entrega_dias": 22.550239234449762,
+      "lineas": 4.255980861244019,
+      "mes_promedio": 6.478468899521531,
+      "tasa_resena": 0.0,
+      "tasa_anomalia": 0.050239234449760764
+    },
+    {
+      "Cluster": 3,
+      "ordenes": 281,
+      "monto_promedio": 6248.055213523131,
+      "entrega_dias": 87.42348754448399,
+      "lineas": 4.195729537366548,
+      "mes_promedio": 6.412811387900356,
+      "tasa_resena": 0.0,
+      "tasa_anomalia": 0.13167259786476868
+    }
+  ],
+  "descripciones": {
+    "0": "monto inferior al promedio; entrega más rápida que el promedio",
+    "1": "monto inferior al promedio; entrega más lenta que el promedio",
+    "2": "monto superior al promedio; entrega más rápida que el promedio",
+    "3": "monto superior al promedio; entrega más lenta que el promedio"
+  },
+  "sha256_fuente": "79e3b446c87b4349e0e6369eecea8584a1f1e0a709e84c4f8380ec031fa9fb24"
+}

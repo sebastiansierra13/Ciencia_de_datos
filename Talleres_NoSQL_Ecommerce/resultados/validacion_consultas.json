@@ -1,0 +1,282 @@
+[
+  {
+    "consulta": 1,
+    "titulo": "Inspección inicial de las tres colecciones",
+    "estado": "correcta",
+    "filas_resultado": 1,
+    "segundos": 1.123
+  },
+  {
+    "consulta": 2,
+    "titulo": "Productos de la categoría Hogar",
+    "estado": "correcta",
+    "filas_resultado": 23,
+    "segundos": 0.095
+  },
+  {
+    "consulta": 3,
+    "titulo": "Inventario de hasta 15 unidades",
+    "estado": "correcta",
+    "filas_resultado": 6,
+    "segundos": 0.097
+  },
+  {
+    "consulta": 4,
+    "titulo": "Órdenes canceladas o devueltas",
+    "estado": "correcta",
+    "filas_resultado": 995,
+    "segundos": 0.381
+  },
+  {
+    "consulta": 5,
+    "titulo": "Ciudad nula o ausente: conteo y cinco ejemplos",
+    "estado": "correcta",
+    "filas_resultado": 1,
+    "segundos": 0.187
+  },
+  {
+    "consulta": 6,
+    "titulo": "Clientes de Colombia o Cuba",
+    "estado": "correcta",
+    "filas_resultado": 3,
+    "segundos": 0.094
+  },
+  {
+    "consulta": 7,
+    "titulo": "Productos negros XL por peso descendente",
+    "estado": "correcta",
+    "filas_resultado": 5,
+    "segundos": 0.094
+  },
+  {
+    "consulta": 8,
+    "titulo": "Órdenes Web con total estrictamente entre 500 y 1500",
+    "estado": "correcta",
+    "filas_resultado": 51,
+    "segundos": 0.095
+  },
+  {
+    "consulta": 9,
+    "titulo": "Correos del dominio example.net",
+    "estado": "correcta",
+    "filas_resultado": 97,
+    "segundos": 0.095
+  },
+  {
+    "consulta": 10,
+    "titulo": "Diez órdenes con mayor tiempo de entrega",
+    "estado": "correcta",
+    "filas_resultado": 10,
+    "segundos": 0.095
+  },
+  {
+    "consulta": 11,
+    "titulo": "Órdenes del primer trimestre de 2026",
+    "estado": "correcta",
+    "filas_resultado": 1,
+    "segundos": 0.106
+  },
+  {
+    "consulta": 12,
+    "titulo": "Tres productos y pago con tarjeta",
+    "estado": "correcta",
+    "filas_resultado": 44,
+    "segundos": 0.096
+  },
+  {
+    "consulta": 13,
+    "titulo": "Un ítem con al menos cinco unidades y precio superior a cien",
+    "estado": "correcta",
+    "filas_resultado": 1181,
+    "segundos": 0.485
+  },
+  {
+    "consulta": 14,
+    "titulo": "Ventas por canal y estado",
+    "estado": "correcta",
+    "filas_resultado": 9,
+    "segundos": 0.1
+  },
+  {
+    "consulta": 15,
+    "titulo": "Distribución de clientes por país y segmento",
+    "estado": "correcta",
+    "filas_resultado": 260,
+    "segundos": 0.188
+  },
+  {
+    "consulta": 16,
+    "titulo": "Diez referencias más vendidas excluyendo canceladas",
+    "estado": "correcta",
+    "filas_resultado": 10,
+    "segundos": 0.098
+  },
+  {
+    "consulta": 17,
+    "titulo": "Entrega por método de pago en órdenes entregadas",
+    "estado": "correcta",
+    "filas_resultado": 6,
+    "segundos": 0.095
+  },
+  {
+    "consulta": 18,
+    "titulo": "Porcentaje de reseñas nulas o ausentes frente a registradas",
+    "estado": "correcta",
+    "filas_resultado": 1,
+    "segundos": 0.095
+  },
+  {
+    "consulta": 19,
+    "titulo": "Clientes por año de registro",
+    "estado": "correcta",
+    "filas_resultado": 30,
+    "segundos": 0.094
+  },
+  {
+    "consulta": 20,
+    "titulo": "Categorías con más de 500 unidades en stock",
+    "estado": "correcta",
+    "filas_resultado": 4,
+    "segundos": 0.093
+  },
+  {
+    "consulta": 21,
+    "titulo": "Valor monetario del inventario por categoría",
+    "estado": "correcta",
+    "filas_resultado": 4,
+    "segundos": 0.094
+  },
+  {
+    "consulta": 22,
+    "titulo": "Gasto y órdenes por segmento, excluyendo canceladas",
+    "estado": "correcta",
+    "filas_resultado": 4,
+    "segundos": 0.146
+  },
+  {
+    "consulta": 23,
+    "titulo": "Ingresos brutos y unidades por categoría y marca",
+    "estado": "correcta",
+    "filas_resultado": 80,
+    "segundos": 0.35
+  },
+  {
+    "consulta": 24,
+    "titulo": "Diez clientes VIP por facturación válida",
+    "estado": "correcta",
+    "filas_resultado": 10,
+    "segundos": 0.096
+  },
+  {
+    "consulta": 25,
+    "titulo": "Discrepancias superiores al veinte por ciento del precio base",
+    "estado": "correcta",
+    "filas_resultado": 0,
+    "segundos": 0.357
+  },
+  {
+    "consulta": 26,
+    "titulo": "Productos nunca incluidos en órdenes",
+    "estado": "correcta",
+    "filas_resultado": 0,
+    "segundos": 0.212
+  },
+  {
+    "consulta": 27,
+    "titulo": "Tasa de cancelación por país y canal",
+    "estado": "correcta",
+    "filas_resultado": 462,
+    "segundos": 0.274
+  },
+  {
+    "consulta": 28,
+    "titulo": "Ingresos, órdenes y clientes únicos por mes",
+    "estado": "correcta",
+    "filas_resultado": 25,
+    "segundos": 0.097
+  },
+  {
+    "consulta": 29,
+    "titulo": "Peso enviado y entrega promedio por categoría",
+    "estado": "correcta",
+    "filas_resultado": 4,
+    "segundos": 0.18
+  },
+  {
+    "consulta": 30,
+    "titulo": "Análisis multifacético de órdenes",
+    "estado": "correcta",
+    "filas_resultado": 1,
+    "segundos": 0.098
+  },
+  {
+    "consulta": 31,
+    "titulo": "Acumulado y promedio móvil de tres meses calendario",
+    "estado": "correcta",
+    "filas_resultado": 25,
+    "segundos": 0.097
+  },
+  {
+    "consulta": 32,
+    "titulo": "Ranking de productos y participación en su categoría",
+    "estado": "correcta",
+    "filas_resultado": 80,
+    "segundos": 0.18
+  },
+  {
+    "consulta": 33,
+    "titulo": "RFM relativo al último pedido válido observado",
+    "estado": "correcta",
+    "filas_resultado": 250,
+    "segundos": 0.204
+  },
+  {
+    "consulta": 34,
+    "titulo": "Retención por cohorte de registro y año de compra",
+    "estado": "correcta",
+    "filas_resultado": 77,
+    "segundos": 0.352
+  },
+  {
+    "consulta": 35,
+    "titulo": "Diez pares de productos comprados juntos",
+    "estado": "correcta",
+    "filas_resultado": 10,
+    "segundos": 0.116
+  },
+  {
+    "consulta": 36,
+    "titulo": "Días promedio entre compras sucesivas",
+    "estado": "correcta",
+    "filas_resultado": 151,
+    "segundos": 0.193
+  },
+  {
+    "consulta": 37,
+    "titulo": "Z-score del monto dentro del segmento del cliente",
+    "estado": "correcta",
+    "filas_resultado": 1500,
+    "segundos": 0.476
+  },
+  {
+    "consulta": 38,
+    "titulo": "Auditoría financiera y de referencia de cliente",
+    "estado": "correcta",
+    "filas_resultado": 1,
+    "segundos": 0.151
+  },
+  {
+    "consulta": 39,
+    "titulo": "Descuento implícito y correlación con unidades por producto",
+    "estado": "correcta",
+    "filas_resultado": 78,
+    "segundos": 0.402
+  },
+  {
+    "consulta": 40,
+    "titulo": "ABT por cliente con demografía, transacciones y abandono",
+    "estado": "correcta",
+    "filas_resultado": 300,
+    "segundos": 1.501
+  }
+]
